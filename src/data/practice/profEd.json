@@ -1,0 +1,272 @@
+[
+  {
+    "id": "pe-001",
+    "competencyTag": "The Teaching Profession — RA 7836",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Under RA 7836, which government body administers the Licensure Examination for Teachers and enforces the Code of Ethics for Professional Teachers in the Philippines?",
+    "keyClues": ["RA 7836", "administers the Licensure Examination", "enforces the Code of Ethics"],
+    "options": [
+      { "key": "A", "text": "Board for Professional Teachers under the Professional Regulation Commission (PRC)", "distractorAnalysis": "Correct statutory mandate under RA 7836 (Philippine Teachers Professionalization Act of 1994)." },
+      { "key": "B", "text": "Civil Service Commission regional examination bureau", "distractorAnalysis": "CSC administers civil service eligibility, not teacher licensure under RA 7836." },
+      { "key": "C", "text": "Department of Education Bureau of Curriculum Development", "distractorAnalysis": "DepEd oversees basic education curriculum, not professional licensure exams." },
+      { "key": "D", "text": "Commission on Higher Education Technical Panel for Teacher Education", "distractorAnalysis": "CHED regulates teacher education degree programs, not board licensure." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Republic Act No. 7836 created the Board for Professional Teachers (BPT) under the supervision and administrative control of the PRC to regulate licensure and uphold ethical standards.",
+    "memoryHook": "RA 7836 = PRC & BPT (Professionalization Act)."
+  },
+  {
+    "id": "pe-002",
+    "competencyTag": "The Teaching Profession — RA 4670 (Magna Carta)",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Teacher Liza is assigned to teach in a geographically isolated barangay where transportation is hazardous and living costs fluctuate sharply. Under RA 4670, what additional compensation is she entitled to receive?",
+    "keyClues": ["hazardous", "geographically isolated", "RA 4670", "additional compensation"],
+    "options": [
+      { "key": "A", "text": "Special hardship allowance equivalent to at least 25% of her monthly salary", "distractorAnalysis": "Directly provided by Section 19 of RA 4670 for teachers exposed to hardship/hazards." },
+      { "key": "B", "text": "Automatic promotion to Master Teacher II after six months", "distractorAnalysis": "Hardship posts do not confer automatic Master Teacher reclassification." },
+      { "key": "C", "text": "Exemption from submitting daily lesson plans and grades", "distractorAnalysis": "Administrative duties remain required even in hardship areas." },
+      { "key": "D", "text": "Double retirement credits starting on her first day of hiring", "distractorAnalysis": "Not the statutory compensation benefit under RA 4670 Section 19." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "RA 4670 (Magna Carta for Public School Teachers) protects teacher welfare and grants a special hardship allowance to teachers assigned in areas where they experience difficulty commuting or hazards.",
+    "memoryHook": "RA 4670 Hazard = Hardship Allowance (≥ 25%)."
+  },
+  {
+    "id": "pe-003",
+    "competencyTag": "Child & Adolescent Learners — Vygotsky ZPD",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A Grade 4 pupil struggles to solve multi-step word problems alone, yet succeeds when Teacher Carlo models a diagramming checklist and gradually withdraws hints across three exercises. Which principle is Teacher Carlo applying?",
+    "keyClues": ["struggles alone", "models", "gradually withdraws hints"],
+    "options": [
+      { "key": "A", "text": "Scaffolding within the Zone of Proximal Development (ZPD)", "distractorAnalysis": "Temporary guided support faded as competence grows defines Vygotsky's scaffolding." },
+      { "key": "B", "text": "Classical conditioning through stimulus pairing", "distractorAnalysis": "Pavlovian pairing builds involuntary responses, not guided problem-solving." },
+      { "key": "C", "text": "Strict discovery learning with zero teacher guidance", "distractorAnalysis": "Teacher Carlo explicitly models and gives structured hints before fading." },
+      { "key": "D", "text": "Maturational readiness requiring waiting until next year", "distractorAnalysis": "Ignores the pupil's capability when supported within the ZPD." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Vygotsky's Zone of Proximal Development describes tasks a learner can perform with targeted guidance (scaffolding) before achieving independence.",
+    "memoryHook": "Guided support + Gradual release = Vygotsky Scaffolding & ZPD."
+  },
+  {
+    "id": "pe-004",
+    "competencyTag": "Child & Adolescent Learners — Piaget Stages",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Five-year-old Ana insists that the taller, narrower glass holds more juice even after watching the exact same juice poured from a shorter, wider cup. According to Piaget, Ana is in which stage?",
+    "keyClues": ["five-year-old", "taller, narrower glass holds more", "same juice poured"],
+    "options": [
+      { "key": "A", "text": "Preoperational stage (lack of conservation)", "distractorAnalysis": "Ages 2–7 focus on one perceptual dimension (centration) and have not yet mastered conservation." },
+      { "key": "B", "text": "Concrete operational stage (mastered reversibility)", "distractorAnalysis": "Ages 7–11 understand conservation and mental reversal." },
+      { "key": "C", "text": "Sensorimotor stage (developing object permanence)", "distractorAnalysis": "Birth to age 2 focuses on sensory exploration rather than verbal juice comparisons." },
+      { "key": "D", "text": "Formal operational stage (abstract reasoning)", "distractorAnalysis": "Ages 12+ handle hypothetical and abstract logic." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Piaget's preoperational learners exhibit centration—attending only to height while ignoring width—resulting in inability to conserve liquid quantity.",
+    "memoryHook": "Can't conserve + Centration (ages 2–7) = Preoperational."
+  },
+  {
+    "id": "pe-005",
+    "competencyTag": "Assessment of Learning — Formative vs Summative",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Midway through a unit on fractions, Teacher Maya asks students to solve two exit-ticket problems, scans their common errors overnight, and adjusts tomorrow's lesson grouping. What type of assessment is this?",
+    "keyClues": ["midway through a unit", "exit-ticket", "adjusts tomorrow's lesson"],
+    "options": [
+      { "key": "A", "text": "Formative assessment (assessment FOR learning)", "distractorAnalysis": "Used during instruction to diagnose learning gaps and immediately adapt teaching." },
+      { "key": "B", "text": "Summative assessment (assessment OF learning)", "distractorAnalysis": "Conducted at the end of a unit or quarter to certify final mastery and assign grades." },
+      { "key": "C", "text": "Placement assessment for college admission ranking", "distractorAnalysis": "Determines initial entry level prior to instruction, not mid-unit adjustments." },
+      { "key": "D", "text": "Norm-referenced standardized reporting", "distractorAnalysis": "Compares learners against a national/peer distribution rather than guiding next-day lessons." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Assessment FOR learning (formative) happens while instruction is ongoing. Its primary purpose is feedback that shapes immediate instructional decisions—not final report card grades.",
+    "memoryHook": "Mid-unit + Adjust Teaching = Formative (FOR learning)."
+  },
+  {
+    "id": "pe-006",
+    "competencyTag": "Assessment of Learning — Table of Specifications (TOS)",
+    "subject": "ProfEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Teacher Noel spent 60% of his instructional hours on reading comprehension, yet 70% of his quarterly exam items test vocabulary memorization. Which quality of his test is most compromised?",
+    "keyClues": ["60% instructional hours", "70% vocabulary", "compromised"],
+    "options": [
+      { "key": "A", "text": "Content validity", "distractorAnalysis": "Mismatch between taught curriculum weights and tested items directly breaks content validity." },
+      { "key": "B", "text": "Scorer objectivity", "distractorAnalysis": "Relates to consistent marking independent of grader bias, not curriculum alignment." },
+      { "key": "C", "text": "Test-retest reliability", "distractorAnalysis": "Measures stability of scores across two separate administrations." },
+      { "key": "D", "text": "Administrative practicality", "distractorAnalysis": "Concerns cost, time, and ease of giving/scoring the exam." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "A Table of Specifications (TOS) ensures content validity by aligning the number and cognitive level of test items proportionally with the time spent teaching each competency.",
+    "memoryHook": "TOS mismatch = Low Content Validity."
+  },
+  {
+    "id": "pe-007",
+    "competencyTag": "Assessment of Learning — Item Analysis",
+    "subject": "ProfEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "Item #14 shows a Difficulty Index of 0.52 and a Discrimination Index of -0.18 (more students in the lower group answered it correctly than in the upper group). What should the teacher do?",
+    "keyClues": ["Difficulty Index 0.52", "Discrimination Index -0.18", "lower group answered correctly"],
+    "options": [
+      { "key": "A", "text": "Reject or carefully inspect the item for a wrong answer key or misleading wording", "distractorAnalysis": "Negative discrimination signals a defective key, trick wording, or misinterpretation by strong students." },
+      { "key": "B", "text": "Retain the item unchanged because 0.52 is an ideal average difficulty", "distractorAnalysis": "Ignores the critical negative discrimination value." },
+      { "key": "C", "text": "Double the point value of Item #14 to reward lower-group students", "distractorAnalysis": "Unfairly skews grades using a demonstrably flawed item." },
+      { "key": "D", "text": "Move Item #14 to the very beginning of the test to lower anxiety", "distractorAnalysis": "Reordering does not fix reversed discrimination." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "A negative discrimination index means low-performing learners outperformed high-performing learners on that item—typically caused by an incorrect answer key, ambiguous phrasing, or flawed instruction.",
+    "memoryHook": "Negative Discrimination (-D) = Check Key or Reject!"
+  },
+  {
+    "id": "pe-008",
+    "competencyTag": "Curriculum & Pedagogy — RA 10533 & MATATAG",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A key focus of the DepEd MATATAG Curriculum is decongesting learning competencies. Why is decongestion educationally critical for Filipino elementary learners?",
+    "keyClues": ["MATATAG Curriculum", "decongesting learning competencies", "elementary learners"],
+    "options": [
+      { "key": "A", "text": "It gives teachers enough time to build deep mastery of foundational literacy and numeracy", "distractorAnalysis": "Aligns directly with MATATAG's emphasis on foundational skills and deeper learning." },
+      { "key": "B", "text": "It eliminates classroom assessments so learners never experience stress", "distractorAnalysis": "MATATAG retains aligned formative and summative assessment." },
+      { "key": "C", "text": "It shortens the school day to two hours across all grade levels", "distractorAnalysis": "Decongestion trims overloaded competencies, not essential school hours." },
+      { "key": "D", "text": "It removes Filipino and Values Education from the early grades", "distractorAnalysis": "MATATAG actually strengthens GMRC/Values Education and language foundations." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Overcrowded curricula force teachers to rush through topics. Decongestion frees instructional time for mastery of reading, mathematics, and GMRC/Values Education.",
+    "memoryHook": "MATATAG Decongestion = Fewer rushed topics, Deeper foundational mastery."
+  },
+  {
+    "id": "pe-009",
+    "competencyTag": "Teaching Profession — DepEd Order No. 40, s. 2012",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A Grade 7 adviser witnesses a student repeatedly mocked and pushed in a group chat by classmates, leaving the victim afraid to attend school. Under DepEd's Child Protection Policy (DO 40, s. 2012), what is the teacher's immediate professional duty?",
+    "keyClues": ["repeatedly mocked and pushed", "group chat", "DO 40, s. 2012", "immediate professional duty"],
+    "options": [
+      { "key": "A", "text": "Protect the learner, document the incident confidentially, and report it to the Child Protection Committee", "distractorAnalysis": "Follows the mandatory reporting, zero-tolerance, and confidentiality protocol of DO 40, s. 2012." },
+      { "key": "B", "text": "Post the bullies' full names publicly on the school bulletin board as deterrence", "distractorAnalysis": "Violates learner privacy and constitutes public shaming prohibited by the policy." },
+      { "key": "C", "text": "Tell the victim to ignore the messages because group chats happen off campus", "distractorAnalysis": "Cyberbullying affecting a student's school safety falls squarely under protection duties." },
+      { "key": "D", "text": "Require the victim to apologize publicly to restore classroom harmony", "distractorAnalysis": "Harmful victim-blaming contrary to child protection principles." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "DepEd Order No. 40, s. 2012 establishes zero tolerance for bullying, including cyberbullying. Teachers must safeguard confidentiality, intervene supportively, and refer the case to the Child Protection Committee.",
+    "memoryHook": "DO 40 = Protect + Document Confidentially + Refer to CPC."
+  },
+  {
+    "id": "pe-010",
+    "competencyTag": "Curriculum & EdTech — TPACK Framework",
+    "subject": "ProfEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Teacher Bea pairs an interactive molecular-motion simulation with a guided predict-observe-explain worksheet so Grade 9 learners can visualize heat transfer accurately. Which framework best reflects her integration?",
+    "keyClues": ["interactive simulation", "predict-observe-explain", "heat transfer"],
+    "options": [
+      { "key": "A", "text": "TPACK — aligning technology, pedagogy, and science content purposefully", "distractorAnalysis": "Harmonizes digital tool (T), inquiry strategy (P), and science concept (C)." },
+      { "key": "B", "text": "Technology-first substitution replacing paper notes with identical PDF slides", "distractorAnalysis": "She uses an interactive dynamic model paired with inquiry, far beyond mere substitution." },
+      { "key": "C", "text": "Direct instruction relying solely on chalkboard lecture", "distractorAnalysis": "Ignores the simulation and active prediction-observation pedagogy." },
+      { "key": "D", "text": "Behaviorist token economy for completing downloads", "distractorAnalysis": "No extrinsic reward token system is involved." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "TPACK (Technological Pedagogical Content Knowledge) occurs when a teacher intentionally selects technology that amplifies a specific teaching strategy for a specific subject concept.",
+    "memoryHook": "Tool (T) + Strategy (P) + Subject (C) = TPACK."
+  },
+  {
+    "id": "pe-011",
+    "competencyTag": "Child & Adolescent Learners — Kohlberg Moral Development",
+    "subject": "ProfEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Marco returns a lost wallet containing ₱5,000 solely because he fears being suspended if CCTV captures him keeping it. Which Kohlberg stage describes Marco's reasoning?",
+    "keyClues": ["solely because he fears", "being suspended", "Kohlberg"],
+    "options": [
+      { "key": "A", "text": "Pre-conventional — Punishment and Obedience orientation", "distractorAnalysis": "Stage 1 judges right and wrong strictly by avoiding punishment." },
+      { "key": "B", "text": "Conventional — Good Boy/Nice Girl interpersonal approval", "distractorAnalysis": "Stage 3 seeks admiration and pleasing peers/family rather than avoiding suspension." },
+      { "key": "C", "text": "Conventional — Law and Order social duty", "distractorAnalysis": "Stage 4 obeys rules to maintain society's order, not merely personal fear." },
+      { "key": "D", "text": "Post-conventional — Universal Ethical Principles", "distractorAnalysis": "Stage 6 follows internalized justice and conscience regardless of CCTV." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Kohlberg evaluates the reason behind the choice, not the action itself. Acting strictly to avoid punishment defines Pre-conventional Stage 1.",
+    "memoryHook": "Kohlberg checks the WHY: Fear of punishment = Pre-conventional Stage 1."
+  },
+  {
+    "id": "pe-012",
+    "competencyTag": "Field Study & Internship — Action Research",
+    "subject": "ProfEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A student-teacher notices that 12 Grade 3 readers skip consonant blends during oral reading. After implementing a 3-week phonics routine, she collects pre- and post-reading fluency scores to refine the strategy for the next quarter. What is this cycle?",
+    "keyClues": ["notices", "implementing a 3-week", "pre- and post-reading", "refine the strategy"],
+    "options": [
+      { "key": "A", "text": "Classroom action research focused on iterative instructional improvement", "distractorAnalysis": "Systematic inquiry by a practitioner to solve an immediate classroom problem." },
+      { "key": "B", "text": "Pure experimental laboratory study aiming to control global variables", "distractorAnalysis": "Classroom interventions target immediate local practice rather than sterile lab generalization." },
+      { "key": "C", "text": "Historical archival review of past school reading policies", "distractorAnalysis": "No historical documents are being analyzed." },
+      { "key": "D", "text": "One-time summative ranking of school districts", "distractorAnalysis": "Used to refine instruction, not rank districts." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Action research follows a reflective Plan-Act-Observe-Reflect cycle inside the teacher's own classroom to solve authentic learning challenges with data.",
+    "memoryHook": "Identify classroom gap -> Try intervention -> Measure -> Refine = Action Research."
+  },
+  {
+    "id": "pe-013",
+    "competencyTag": "Assessment of Learning — DepEd Order No. 8, s. 2015",
+    "subject": "ProfEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Under DepEd Order No. 8, s. 2015, which three assessment components compose a learner's quarterly grade in Grades 1–10?",
+    "keyClues": ["DO 8, s. 2015", "three assessment components", "quarterly grade"],
+    "options": [
+      { "key": "A", "text": "Written Work, Performance Tasks, and Quarterly Assessment", "distractorAnalysis": "Exact three-component classroom assessment structure under DepEd Order No. 8, s. 2015." },
+      { "key": "B", "text": "Attendance, Uniform Inspection, and Final Exam", "distractorAnalysis": "Behavior/attire are not graded academic components." },
+      { "key": "C", "text": "Recitation, Deportment, and Homeroom PTA Points", "distractorAnalysis": "Not the official DepEd weighting components." },
+      { "key": "D", "text": "Quizzes, Notebook Neatness, and National Achievement Test", "distractorAnalysis": "NAT is not computed inside quarterly report card grades." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "DepEd Order No. 8, s. 2015 computes quarterly grades from Written Work (WW), Performance Tasks (PT), and Quarterly Assessment (QA), with PT carrying the heaviest weight in most subjects.",
+    "memoryHook": "DO 8 = WW + PT + QA."
+  },
+  {
+    "id": "pe-014",
+    "competencyTag": "Curriculum & Pedagogy — Differentiated Instruction",
+    "subject": "ProfEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "In a single Grade 6 science class, three learners read below grade level, most meet expectations, and four excel at designing experiments. Which plan exemplifies authentic differentiated instruction?",
+    "keyClues": ["read below grade level", "meet expectations", "excel", "differentiated instruction"],
+    "options": [
+      { "key": "A", "text": "Same core standard with tiered reading supports, visual models, and open-ended extension tasks", "distractorAnalysis": "Keeps high expectations aligned to one standard while varying process, content access, and product." },
+      { "key": "B", "text": "Give the struggling learners only coloring worksheets for the entire quarter", "distractorAnalysis": "Lowers rigor and removes access to core science standards." },
+      { "key": "C", "text": "Make the four advanced learners teach the struggling classmates every day", "distractorAnalysis": "Unfairly burdens advanced pupils and substitutes peer tutoring for teacher instruction." },
+      { "key": "D", "text": "Require every student to finish the exact same dense textbook passage at identical pace", "distractorAnalysis": "One-size-fits-all teaching ignores readiness differences." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "True differentiation maintains the same essential learning competency for all learners while flexibly adjusting supports, pacing, or products to match readiness, interest, and profile.",
+    "memoryHook": "Same Goal, Different Paths = Differentiation."
+  },
+  {
+    "id": "pe-015",
+    "competencyTag": "Child & Adolescent Learners — Erikson Psychosocial",
+    "subject": "ProfEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "A Grade 5 student becomes discouraged and refuses to try math problems after a classmate laughs at her wrong board solution. How can her teacher best help resolve Erikson's Industry vs. Inferiority crisis positively?",
+    "keyClues": ["Grade 5", "discouraged", "Industry vs. Inferiority"],
+    "options": [
+      { "key": "A", "text": "Assign achievable progressive tasks, celebrate effort privately, and normalize mistakes as learning steps", "distractorAnalysis": "Builds competence and mastery experiences (Industry) while protecting self-worth." },
+      { "key": "B", "text": "Compare her score aloud with the top three achievers to spark competition", "distractorAnalysis": "Deepens shame and reinforces a sense of Inferiority." },
+      { "key": "C", "text": "Excuse her permanently from answering math exercises", "distractorAnalysis": "Prevents mastery experiences needed to build competence." },
+      { "key": "D", "text": "Give her effortless preschool counting sheets in front of her peers", "distractorAnalysis": "Stigmatizing and fails to build genuine grade-level competence." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Elementary learners (ages 6–12) navigate Erikson's Industry vs. Inferiority stage. Experiencing genuine, scaffolded success fosters competence and self-confidence.",
+    "memoryHook": "Elementary = Industry (I can learn & succeed!) vs Inferiority."
+  }
+]

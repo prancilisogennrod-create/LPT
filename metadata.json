@@ -1,0 +1,8 @@
+{
+  "name": "Remix LET Mastery AI",
+  "description": "Offline-capable, zero-login Licensure Examination for Teachers (LET/LEPT) reviewer aligned with Philippine PRC enhanced TOS standards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

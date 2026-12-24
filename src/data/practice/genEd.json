@@ -1,0 +1,272 @@
+[
+  {
+    "id": "ge-001",
+    "competencyTag": "Purposive Communication — Register & Audience",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A municipal health officer needs to brief barangay elders in Iloilo on dengue prevention during a Saturday assembly. Which communication adjustment best ensures clarity and civic action?",
+    "keyClues": ["barangay elders", "brief", "clarity and civic action"],
+    "options": [
+      { "key": "A", "text": "Use local language with concrete household examples and visual flipcharts", "distractorAnalysis": "Strongest choice: aligns register, channel, and examples to the elders' lived context to drive action." },
+      { "key": "B", "text": "Read directly from the Department of Health technical epidemiology memorandum", "distractorAnalysis": "Too dense and jargon-heavy; fails audience analysis and reduces comprehension." },
+      { "key": "C", "text": "Deliver an English PowerPoint slideshow filled with statistical mortality charts", "distractorAnalysis": "Language and visual abstraction barrier for older community attendees." },
+      { "key": "D", "text": "Send a formal PDF bulletin via email after the meeting concludes", "distractorAnalysis": "Wrong timing and channel; misses the live assembly opportunity and accessibility needs." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Effective purposive communication adapts language register, examples, and visual medium to the target audience's background and purpose. Speaking in the community's familiar language with practical household illustrations empowers barangay elders to act on prevention.",
+    "memoryHook": "Purpose + Audience + Context = Appropriate Register."
+  },
+  {
+    "id": "ge-002",
+    "competencyTag": "Mathematics in the Modern World — Percentages",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A student answered 9 items correctly out of 10 on a formative diagnostic quiz. If the teacher adjusts the final benchmark weight of the quiz to 20% of the grading term, what percentage score did the student earn on the quiz itself?",
+    "keyClues": ["9 items correctly out of 10", "percentage score", "quiz itself"],
+    "options": [
+      { "key": "A", "text": "90%", "distractorAnalysis": "Exact calculation: (9 / 10) × 100 = 90%. The 20% weight is a distractor asking about weighting, not raw quiz percent." },
+      { "key": "B", "text": "92%", "distractorAnalysis": "Common rounding error; 9/10 is strictly 0.90 or 90%." },
+      { "key": "C", "text": "18%", "distractorAnalysis": "Represents the weighted contribution (90% × 20%), not the score on the quiz itself." },
+      { "key": "D", "text": "80%", "distractorAnalysis": "Underestimates the ratio; 8/10 would be 80%, not 9/10." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "The question specifically asks for the score earned on the quiz itself: (9 ÷ 10) × 100 = 90%. The 20% term weight is extraneous information intended to check careful reading.",
+    "memoryHook": "Always read what the stem asks: raw score % = (correct ÷ total) × 100."
+  },
+  {
+    "id": "ge-003",
+    "competencyTag": "Readings in Philippine History — Primary Sources",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A history class wants to evaluate firsthand accounts of everyday life during the Philippine Commonwealth period. Which source best qualifies as a primary source?",
+    "keyClues": ["firsthand accounts", "Commonwealth period", "primary source"],
+    "options": [
+      { "key": "A", "text": "A 1938 personal diary written by a public school teacher in Cebu", "distractorAnalysis": "Created directly during the period under study by an eyewitness participant." },
+      { "key": "B", "text": "A 2024 college textbook summarizing the 1935 Constitution", "distractorAnalysis": "Secondary source that interprets and synthesizes earlier records." },
+      { "key": "C", "text": "An encyclopedia entry about Manuel L. Quezon published online", "distractorAnalysis": "Tertiary reference compiled from secondary scholarship." },
+      { "key": "D", "text": "A modern documentary commentary analyzing economic trends of the 1930s", "distractorAnalysis": "Secondary interpretation produced decades after the events." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "A primary source originates directly from the historical era being studied—such as diaries, letters, speeches, official decrees, or photographs created by contemporaries.",
+    "memoryHook": "Primary = Witnessed & Created at the Time (Diary, Letter, Decree)."
+  },
+  {
+    "id": "ge-004",
+    "competencyTag": "Ethics — Moral Reasoning",
+    "subject": "GenEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "During a flood, a store owner refuses to triple the price of drinking water even though demand spiked and other vendors raised prices. From a Kantian deontological perspective, which reason makes the store owner's action morally right?",
+    "keyClues": ["Kantian deontological", "refuses to triple the price", "morally right"],
+    "options": [
+      { "key": "A", "text": "Treating neighbors fairly out of duty respects human dignity as an end", "distractorAnalysis": "Directly expresses Kant's Categorical Imperative (Formula of Humanity and acting from duty)." },
+      { "key": "B", "text": "Fair pricing maximizes loyal customers and future business profits", "distractorAnalysis": "Reflects self-interest or prudence, which Kant distinguishes from pure moral duty." },
+      { "key": "C", "text": "Keeping water affordable produces the greatest total happiness for the town", "distractorAnalysis": "Describes utilitarian consequentialism (Mill/Bentham), not Kantian deontology." },
+      { "key": "D", "text": "It avoids fines and social media backlash from angry residents", "distractorAnalysis": "Extrinsic motivation driven by fear of punishment, not autonomous moral will." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Kantian ethics evaluates morality by goodwill, universalizable duty, and never treating humanity merely as a means to an end. Exploiting disaster victims violates respect for persons regardless of market demand.",
+    "memoryHook": "Kant = Duty & Dignity (never profit/consequences)."
+  },
+  {
+    "id": "ge-005",
+    "competencyTag": "Life and Works of Rizal — Civic Consciousness",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Jose Rizal emphasized education and civic reform before armed rebellion in Noli Me Tangere. Which present-day student initiative best mirrors this principle?",
+    "keyClues": ["education and civic reform", "present-day student initiative", "mirrors"],
+    "options": [
+      { "key": "A", "text": "Organizing youth literacy tutorials and transparent community budget forums", "distractorAnalysis": "Combines educational upliftment with constructive civic accountability." },
+      { "key": "B", "text": "Posting unverified anonymous rumors to provoke anger against local leaders", "distractorAnalysis": "Undermines reason, truth, and informed civic participation." },
+      { "key": "C", "text": "Boycotting all classes to protest without submitting written proposals", "distractorAnalysis": "Rejects education and constructive dialogue rather than strengthening civic competence." },
+      { "key": "D", "text": "Memorizing every chapter date of the novel without discussing social themes", "distractorAnalysis": "Rote recall without applying Rizal's reformist values to reality." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Rizal advocated enlightenment through education, critical thinking, and ethical civic responsibility so citizens could sustain meaningful freedom.",
+    "memoryHook": "Rizal's path = Pen, Education, and Principled Civic Action."
+  },
+  {
+    "id": "ge-006",
+    "competencyTag": "Science, Technology & Society — Scientific Method",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A student suspects rice-wash water makes tomato seedlings grow taller than plain tap water. To conduct a fair controlled experiment, what must the student keep identical between both groups of seedlings?",
+    "keyClues": ["fair controlled experiment", "keep identical", "rice-wash water vs tap water"],
+    "options": [
+      { "key": "A", "text": "Sunlight exposure, soil type, pot size, and volume of liquid watered daily", "distractorAnalysis": "These are controlled variables; isolating water type ensures valid cause-effect attribution." },
+      { "key": "B", "text": "The type of water used for both groups", "distractorAnalysis": "Water type is the independent variable being tested, so making it identical eliminates the experiment." },
+      { "key": "C", "text": "The final height measured after four weeks", "distractorAnalysis": "Height is the dependent variable being observed, not manipulated or held fixed." },
+      { "key": "D", "text": "Using rice-wash water only for taller seedlings selected beforehand", "distractorAnalysis": "Introduces selection bias and invalidates the comparison." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "In a controlled experiment, only the independent variable (type of water) differs across groups. All other environmental and procedural factors (light, soil, pot size, volume) must remain constant.",
+    "memoryHook": "I change Independent; I measure Dependent; I keep Controlled constant."
+  },
+  {
+    "id": "ge-007",
+    "competencyTag": "Understanding the Self — Metacognition",
+    "subject": "GenEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Before studying for the LET, Carlo notices he repeatedly misses situational questions on ethics. He decides to pause after each stem, underline key clues, and explain why wrong choices fail. Which concept best describes Carlo's strategy?",
+    "keyClues": ["notices he repeatedly misses", "pause after each stem", "explain why wrong choices fail"],
+    "options": [
+      { "key": "A", "text": "Metacognitive self-regulation", "distractorAnalysis": "Monitoring one's own thinking and actively adjusting study strategies defines metacognition." },
+      { "key": "B", "text": "Operant negative reinforcement", "distractorAnalysis": "Involves removing an aversive stimulus to increase behavior, not cognitive strategy adjustment." },
+      { "key": "C", "text": "Rote maintenance rehearsal", "distractorAnalysis": "Passive repetition without analyzing errors or adjusting methods." },
+      { "key": "D", "text": "Social conformity effect", "distractorAnalysis": "Adjusting behavior to match peer pressure, absent in this individual study scenario." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Metacognition ('thinking about thinking') involves self-monitoring performance gaps and deliberately selecting, applying, and evaluating effective learning strategies.",
+    "memoryHook": "Metacognition = Plan + Monitor + Adjust your own thinking."
+  },
+  {
+    "id": "ge-008",
+    "competencyTag": "The Contemporary World — Globalization & Culture",
+    "subject": "GenEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A Visayan weaving cooperative begins selling traditional hablon textiles online to global buyers while training younger artisans to preserve indigenous patterns. How does cultural theory best evaluate this phenomenon?",
+    "keyClues": ["selling traditional hablon online", "global buyers", "preserve indigenous patterns"],
+    "options": [
+      { "key": "A", "text": "Glocalization — global market tools revitalize rather than erase local heritage", "distractorAnalysis": "Captures the dynamic adaptation of global platforms to sustain local cultural identity." },
+      { "key": "B", "text": "Complete cultural homogenization into Western fashion standards", "distractorAnalysis": "Contradicted by the cooperative actively preserving indigenous patterns." },
+      { "key": "C", "text": "Isolationist ethnocentrism rejecting international exchange", "distractorAnalysis": "The cooperative actively participates in global e-commerce." },
+      { "key": "D", "text": "Cultural lag preventing artisans from adopting digital tools", "distractorAnalysis": "They have already successfully integrated online selling into practice." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Glocalization blends globalization with local adaptation. Rather than destroying local traditions, digital commerce here helps finance intergenerational transmission of Filipino heritage.",
+    "memoryHook": "Global reach + Local roots = Glocalization."
+  },
+  {
+    "id": "ge-009",
+    "competencyTag": "Malayuning Komunikasyon — Register ng Wika",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Isang punong-guro ang naghahanda ng pormal na liham para sa tagapamanihala ng sangay hinggil sa pagpapagawa ng silid-aklatan. Aling pahayag ang pinakaangkop sa pormal na sulat-pampamahalaan?",
+    "keyClues": ["pormal na liham", "tagapamanihala ng sangay", "sulat-pampamahalaan"],
+    "options": [
+      { "key": "A", "text": "Magalang po naming hinihiling ang inyong pag-apruba sa nakalakip na panukala.", "distractorAnalysis": "Wasto ang tono, magalang, malinaw, at angkop sa pormal na liham sa opisyal." },
+      { "key": "B", "text": "Paki-approve na lang po agad kasi sira-sira na talaga ang library namin.", "distractorAnalysis": "Masyadong kolokyal at hindi pormal ang wikang ginamit para sa opisyal na korespondensya." },
+      { "key": "C", "text": "Alam naming busy kayo, pero sana mapansin ninyo itong message namin asap.", "distractorAnalysis": "Gumagamit ng impormal na hiram na salita at pinaikling ekspresyon na hindi angkop." },
+      { "key": "D", "text": "Kailangan namin ng pondo ngayon na dahil matagal na itong hinihintay ng mga bata.", "distractorAnalysis": "Tila nag-uutos ang tono at kulang sa propesyonal na paggalang." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Sa pormal na komunikasyong pampamahalaan, inaasahan ang malinaw, magalang, at obhetibong pananalita na walang kolokyalismo o padalos-dalos na tono.",
+    "memoryHook": "Pormal na Liham = Malinaw + Magalang + Obhetibo."
+  },
+  {
+    "id": "ge-010",
+    "competencyTag": "Art Appreciation — Elements & Principles",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "In a mural depicting Filipino farmers at dawn, the artist paints a bright golden rice stalk sharply against dark violet mountains so viewers notice the harvest immediately. Which principle of design is primarily applied?",
+    "keyClues": ["bright golden", "against dark violet", "notice the harvest immediately"],
+    "options": [
+      { "key": "A", "text": "Emphasis through value and complementary color contrast", "distractorAnalysis": "Yellow/gold against violet is complementary, creating immediate visual focal emphasis." },
+      { "key": "B", "text": "Symmetrical radial balance around a center point", "distractorAnalysis": "No circular symmetry around a central axis is described." },
+      { "key": "C", "text": "Monochromatic harmony using one single hue", "distractorAnalysis": "Gold and violet are opposite hues, not variations of one color." },
+      { "key": "D", "text": "Random texture repetition across the entire canvas", "distractorAnalysis": "The focus comes from light/color contrast, not repeating textures." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Complementary colors (yellow/gold and violet) paired with strong light-versus-dark value contrast create a clear focal point—the principle of emphasis.",
+    "memoryHook": "Opposite colors + light vs dark = Strong Emphasis."
+  },
+  {
+    "id": "ge-011",
+    "competencyTag": "Mathematics in the Modern World — Statistics",
+    "subject": "GenEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Seven barangay volunteers contributed the following amounts in pesos: 100, 120, 120, 130, 140, 150, and 1,200. Which measure of central tendency best represents a typical volunteer's contribution?",
+    "keyClues": ["1,200", "outlier", "typical volunteer's contribution"],
+    "options": [
+      { "key": "A", "text": "Median (₱130), because it resists distortion from the extreme ₱1,200 donation", "distractorAnalysis": "Middle value stays representative despite severe right-skewness." },
+      { "key": "B", "text": "Mean (₱280), because it includes every single donation equally", "distractorAnalysis": "Heavily pulled upward by ₱1,200, misrepresenting most volunteers." },
+      { "key": "C", "text": "Range (₱1,100), because it reveals the total spread of gifts", "distractorAnalysis": "Range measures dispersion, not central tendency." },
+      { "key": "D", "text": "Variance, because it quantifies squared differences from the mean", "distractorAnalysis": "Measures spread/variability, not a typical value." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "When a dataset contains an extreme outlier (₱1,200), the mean becomes skewed upward. The median (middle ordered value: ₱130) accurately reflects the typical observation.",
+    "memoryHook": "Outlier present? Trust the Median, not the Mean."
+  },
+  {
+    "id": "ge-012",
+    "competencyTag": "Science, Technology & Society — Climate Resilience",
+    "subject": "GenEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A coastal municipality faces stronger typhoons and storm surges. Residents propose either (1) relocating vulnerable houses inland and restoring mangrove belts, or (2) pouring concrete seawalls alone. Which evaluation is most scientifically sound for long-term resilience?",
+    "keyClues": ["coastal municipality", "storm surges", "long-term resilience"],
+    "options": [
+      { "key": "A", "text": "Inland relocation with mangrove restoration reduces wave energy, supports fisheries, and adapts sustainably", "distractorAnalysis": "Integrates ecological nature-based defense, risk reduction, and livelihood co-benefits." },
+      { "key": "B", "text": "Concrete seawalls permanently eliminate all flooding risk without maintenance", "distractorAnalysis": "False claim; seawalls suffer erosion, overtopping, and high upkeep while harming coastal ecosystems." },
+      { "key": "C", "text": "Building closer to the shoreline encourages stronger tourism and naturally blocks surges", "distractorAnalysis": "Increases exposure and vulnerability to storm surge disasters." },
+      { "key": "D", "text": "Waiting until the next super typhoon before acting saves unnecessary municipal budget", "distractorAnalysis": "Fails disaster risk reduction principles; reactive spending costs far more than prevention." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Climate adaptation favors nature-based solutions combined with reducing exposure. Mangrove roots dissipate wave energy, trap sediment, store carbon, and nurture marine biodiversity.",
+    "memoryHook": "Nature-based + Exposure reduction = Resilient Coastlines."
+  },
+  {
+    "id": "ge-013",
+    "competencyTag": "Readings in Philippine History — Local Governance",
+    "subject": "GenEd",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Why did the 1987 Philippine Constitution strengthen local government autonomy and institutionalize checks and balances across branches?",
+    "keyClues": ["1987 Philippine Constitution", "autonomy", "checks and balances"],
+    "options": [
+      { "key": "A", "text": "To prevent excessive concentration of power and broaden citizen participation", "distractorAnalysis": "Directly reflects the post-1986 democratic safeguards against authoritarian abuse." },
+      { "key": "B", "text": "To remove judicial review over executive proclamations", "distractorAnalysis": "Opposite of the 1987 Constitution, which expanded Supreme Court review powers." },
+      { "key": "C", "text": "To abolish local municipal elections in favor of central appointments", "distractorAnalysis": "Contradicts the decentralization principle under the Local Government Code." },
+      { "key": "D", "text": "To merge legislative and executive authority inside one council", "distractorAnalysis": "Eliminates separation of powers, the opposite of constitutional design." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Drafted after Martial Law, the 1987 Constitution deliberately embeds separation of powers, judicial review, bills of rights, and local autonomy to prevent centralized abuse.",
+    "memoryHook": "1987 Constitution = Anti-Concentration + Participatory Democracy."
+  },
+  {
+    "id": "ge-014",
+    "competencyTag": "Purposive Communication — Media & Information Literacy",
+    "subject": "GenEd",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A viral video claims a provincial school canceled all exams for the year, showing a cropped screenshot with no date, watermark, or official seal. What is the most responsible verification step before sharing it in a parents' group chat?",
+    "keyClues": ["viral video", "cropped screenshot", "no date", "verification step"],
+    "options": [
+      { "key": "A", "text": "Cross-check the official DepEd Division memo or school page and confirm the source date", "distractorAnalysis": "Applies lateral reading and primary official verification before amplification." },
+      { "key": "B", "text": "Forward it immediately with the caption 'Not sure if true, just in case!'", "distractorAnalysis": "Still spreads unverified misinformation and causes unnecessary panic." },
+      { "key": "C", "text": "Judge its credibility solely by how many reactions and comments it received", "distractorAnalysis": "Popularity/virality is not evidence of accuracy." },
+      { "key": "D", "text": "Trust it automatically because a friend's cousin originally posted the clip", "distractorAnalysis": "Appeals to personal familiarity rather than verifiable evidence." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Information literacy relies on lateral reading—leaving the questionable post to verify claims against authoritative primary sources such as official DepEd advisories.",
+    "memoryHook": "Verify First via Primary Official Source — Never Forward 'Just in Case'."
+  },
+  {
+    "id": "ge-015",
+    "competencyTag": "Ethics — Digital Citizenship",
+    "subject": "GenEd",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "A teacher reviewer compiles excerpts from an online journal into a study handout. Which practice best demonstrates academic integrity and fair use?",
+    "keyClues": ["compiles excerpts", "study handout", "academic integrity"],
+    "options": [
+      { "key": "A", "text": "Cite the authors, publication year, and original source clearly for every borrowed idea", "distractorAnalysis": "Proper attribution respects intellectual property and avoids plagiarism." },
+      { "key": "B", "text": "Replace a few adjectives with synonyms and omit the original author's name", "distractorAnalysis": "Patchwriting without citation still constitutes plagiarism." },
+      { "key": "C", "text": "Copy the full paid textbook chapter and resell it to classmates for profit", "distractorAnalysis": "Commercial redistribution of full copyrighted works violates copyright." },
+      { "key": "D", "text": "Remove copyright notices so the handout looks completely original", "distractorAnalysis": "Deliberately obscures authorship and violates ethical standards." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Academic integrity requires honest attribution whenever borrowing words, frameworks, or data from another author, even in informal study reviewers.",
+    "memoryHook": "Borrowed idea? Always cite author, year, and source."
+  }
+]

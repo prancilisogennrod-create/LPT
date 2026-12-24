@@ -1,0 +1,192 @@
+[
+  {
+    "id": "eng-001",
+    "competencyTag": "Linguistics — Morphology & Word Formation",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "In the sentence 'The committee will finalize the handbook tomorrow,' which word contains a derivational suffix that turns an adjective into a verb?",
+    "keyClues": ["derivational suffix", "adjective into a verb"],
+    "options": [
+      { "key": "A", "text": "finalize (final + -ize)", "distractorAnalysis": "Adds derivational verb-forming suffix '-ize' to the adjective 'final'." },
+      { "key": "B", "text": "committee", "distractorAnalysis": "Single lexical noun stem here without adjective-to-verb derivation." },
+      { "key": "C", "text": "handbook", "distractorAnalysis": "Compound noun formed from two free morphemes (hand + book)." },
+      { "key": "D", "text": "tomorrow", "distractorAnalysis": "Simple adverb of time with no derivational suffix." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Derivational morphemes often change a word's grammatical category or core meaning. Attaching '-ize' converts the adjective 'final' into the transitive verb 'finalize'.",
+    "memoryHook": "Derivational = Can change Part of Speech (final [adj] -> finalize [v])."
+  },
+  {
+    "id": "eng-002",
+    "competencyTag": "Linguistics — Syntax & Ambiguity",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "The headline 'Visiting relatives can be exhausting' allows two distinct grammatical interpretations. What type of linguistic ambiguity is illustrated?",
+    "keyClues": ["two distinct grammatical interpretations", "Visiting relatives"],
+    "options": [
+      { "key": "A", "text": "Structural (syntactic) ambiguity", "distractorAnalysis": "'Visiting' can act as a gerund verb or a participial adjective modifying 'relatives'." },
+      { "key": "B", "text": "Pure lexical ambiguity from homonyms", "distractorAnalysis": "The words do not merely have unrelated dictionary meanings; sentence parsing itself shifts." },
+      { "key": "C", "text": "Phonological elision ambiguity", "distractorAnalysis": "The ambiguity appears clearly in written print without speech reduction." },
+      { "key": "D", "text": "Orthographic spelling interference", "distractorAnalysis": "No misspelling or alternative spelling is involved." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Structural ambiguity arises when identical words can be grouped into different phrase-structure trees—here: (1) Going to visit relatives is exhausting, or (2) Relatives who visit us are exhausting.",
+    "memoryHook": "Different phrase trees = Structural Ambiguity."
+  },
+  {
+    "id": "eng-003",
+    "competencyTag": "Teaching of Macro Skills — Listening Strategies",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Before playing a radio weather advisory, Teacher Joy asks Grade 8 students to brainstorm typhoon terms they expect to hear. Which listening process is she activating?",
+    "keyClues": ["Before playing", "brainstorm typhoon terms", "expect to hear"],
+    "options": [
+      { "key": "A", "text": "Top-down processing (schema activation)", "distractorAnalysis": "Draws on prior background knowledge and expectations to predict incoming meaning." },
+      { "key": "B", "text": "Bottom-up decoding of isolated phonemes", "distractorAnalysis": "Starts from individual sounds, syllables, and words before meaning." },
+      { "key": "C", "text": "Passive verbatim dictation", "distractorAnalysis": "Reproduces exact wording without predictive comprehension scaffolding." },
+      { "key": "D", "text": "Phonemic minimal-pair discrimination", "distractorAnalysis": "Focuses on contrasting sounds like /p/ vs. /f/, not thematic anticipation." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Top-down listening starts with the learner's prior knowledge (schema), topic predictions, and context clues to make sense of spoken text efficiently.",
+    "memoryHook": "Prior knowledge & Prediction = Top-Down | Sounds to words = Bottom-Up."
+  },
+  {
+    "id": "eng-004",
+    "competencyTag": "Philippine Literature — Theme & Symbolism",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "In Paz Marquez Benitez's 'Dead Stars,' what do the 'dead stars' symbolize for Alfredo Salazar?",
+    "keyClues": ["Dead Stars", "Paz Marquez Benitez", "Alfredo Salazar", "symbolize"],
+    "options": [
+      { "key": "A", "text": "An idealized past affection whose light lingers even after the feeling has faded", "distractorAnalysis": "Captures the central metaphor of distant stars already dead whose light still reaches Earth." },
+      { "key": "B", "text": "Scientific advances in colonial Philippine astronomy", "distractorAnalysis": "The story focuses on emotional longing and marital disillusionment, not astronomy." },
+      { "key": "C", "text": "Violent revolution against Spanish rule", "distractorAnalysis": "Set in early American-era domestic life, not armed uprising." },
+      { "key": "D", "text": "Material wealth accumulated from land inheritance", "distractorAnalysis": "The symbol reflects inner longing and illusion rather than property." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Published in 1925, 'Dead Stars' is the first modern Philippine short story in English. Just as starlight arrives long after a star dies, Alfredo realizes his romantic obsession with Julia was an illusion.",
+    "memoryHook": "Dead Stars = Faded love whose illusion lingers."
+  },
+  {
+    "id": "eng-005",
+    "competencyTag": "World Literature — Tragedy & Hamartia",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "In Aristotelian tragedy, how does 'hamartia' differ from simple villainous malice?",
+    "keyClues": ["Aristotelian tragedy", "hamartia", "differ from simple villainous malice"],
+    "options": [
+      { "key": "A", "text": "It is a fatal error in judgment or tragic flaw inside a basically noble protagonist", "distractorAnalysis": "Matches Aristotle's Poetics: evoking pity and fear requires relatable misjudgment, not pure evil." },
+      { "key": "B", "text": "It describes a sudden happy rescue at the end of Act V", "distractorAnalysis": "Opposite of tragic reversal; describes deus ex machina or comedy." },
+      { "key": "C", "text": "It refers solely to comic misunderstandings caused by disguises", "distractorAnalysis": "Typical of Shakespearean comedies rather than tragic hamartia." },
+      { "key": "D", "text": "It is the chorus chanting moral proverbs after the finale", "distractorAnalysis": "Describes choral commentary, not the hero's internal error." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Aristotle explained that tragedy achieves catharsis (pity and fear) when a flawed yet admirable protagonist falls because of hamartia—an error in judgment or human weakness such as hubris.",
+    "memoryHook": "Hamartia = Tragic Flaw / Fatal Misjudgment (not pure evil)."
+  },
+  {
+    "id": "eng-006",
+    "competencyTag": "Language Assessment — Communicative Testing",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A Senior High English teacher wants to assess whether students can persuasively pitch a community recycling project in English. Which assessment task has the highest authenticity and construct validity?",
+    "keyClues": ["persuasively pitch", "community recycling project", "authenticity", "construct validity"],
+    "options": [
+      { "key": "A", "text": "Delivering a 3-minute persuasive pitch to a panel scored with an analytic rubric", "distractorAnalysis": "Directly measures spoken persuasion, organization, evidence, and audience engagement." },
+      { "key": "B", "text": "Completing a 40-item subject-verb agreement multiple-choice test", "distractorAnalysis": "Tests isolated grammar accuracy, missing oral persuasion completely." },
+      { "key": "C", "text": "Listing ten definitions of rhetorical devices from memory", "distractorAnalysis": "Measures declarative recall rather than communicative performance." },
+      { "key": "D", "text": "Copying a sample environmental speech neatly into a notebook", "distractorAnalysis": "Tests handwriting, not original persuasive speaking." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Authentic communicative assessment aligns the test task directly with the real-world target construct. Scoring a real spoken pitch with clear criteria maximizes both authenticity and construct validity.",
+    "memoryHook": "Test the actual skill, not just rules about the skill."
+  },
+  {
+    "id": "eng-007",
+    "competencyTag": "English for Specific Purposes (ESP) — Needs Analysis",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Topnotcher",
+    "language": "English",
+    "stem": "Before designing a 6-week English syllabus for incoming Filipino nursing aides, what must the curriculum developer conduct first?",
+    "keyClues": ["English syllabus", "nursing aides", "conduct first", "ESP"],
+    "options": [
+      { "key": "A", "text": "A target-situation needs analysis mapping actual workplace communication tasks", "distractorAnalysis": "Core hallmark of ESP: syllabus goals come strictly from authentic occupational tasks." },
+      { "key": "B", "text": "A chronological survey of Old English epic poetry", "distractorAnalysis": "Unrelated to clinical patient-care communication needs." },
+      { "key": "C", "text": "A spelling bee featuring archaic literary vocabulary", "distractorAnalysis": "Ignores functional healthcare language demands." },
+      { "key": "D", "text": "A uniform general-English grammar drill copied from Grade 7", "distractorAnalysis": "Violates the learner-specific, purpose-driven nature of ESP." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "As Hutchinson and Waters emphasize, ESP starts with 'Why does this learner need to learn English?' Conducting a needs analysis ensures every module maps directly to real clinical duties.",
+    "memoryHook": "ESP Always Begins With Needs Analysis."
+  },
+  {
+    "id": "eng-008",
+    "competencyTag": "Stylistics & Discourse — Cohesion",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Identify the cohesive device used in: 'Elena submitted her action research early. She hoped the panel would review it before Friday.'",
+    "keyClues": ["Elena ... She", "research ... it", "cohesive device"],
+    "options": [
+      { "key": "A", "text": "Anaphoric reference", "distractorAnalysis": "Pronouns ('She', 'it') point backward to previously named antecedents ('Elena', 'action research')." },
+      { "key": "B", "text": "Cataphoric reference", "distractorAnalysis": "Points forward to an entity introduced later in the text." },
+      { "key": "C", "text": "Lexical ellipsis", "distractorAnalysis": "Omits repeated words rather than substituting pronouns." },
+      { "key": "D", "text": "Adversative conjunction", "distractorAnalysis": "Shows contrast (e.g., 'however', 'but'), absent here." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Halliday and Hasan classify pronoun substitution referring back to an earlier noun phrase as anaphoric reference—a primary tool for smooth text cohesion.",
+    "memoryHook": "Anaphora = Points Back | Cataphora = Points Forward."
+  },
+  {
+    "id": "eng-009",
+    "competencyTag": "Teaching of Reading — Balanced Literacy",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "HOTS",
+    "language": "English",
+    "stem": "A Grade 7 learner reads aloud accurately and rapidly yet cannot summarize the main conflict or infer a character's motive. Which instructional priority will help her most?",
+    "keyClues": ["reads aloud accurately and rapidly", "cannot summarize", "infer motive"],
+    "options": [
+      { "key": "A", "text": "Explicit comprehension strategy instruction using think-alouds, questioning, and graphic organizers", "distractorAnalysis": "Directly targets meaning-making, inferencing, and narrative synthesis beyond decoding." },
+      { "key": "B", "text": "Faster timed word-per-minute pronunciation drills", "distractorAnalysis": "Decoding and speed are already strong; more speed drills do not build comprehension." },
+      { "key": "C", "text": "Handwriting neatness exercises copying vocabulary lists", "distractorAnalysis": "Unrelated to inferential comprehension deficits." },
+      { "key": "D", "text": "Assigning longer silent chapters with zero comprehension prompts", "distractorAnalysis": "Leaves the learner practicing passive eye movement without active monitoring." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Fluent decoding does not guarantee comprehension ('word calling'). Teachers must explicitly model metacognitive questioning, summarizing, and textual inferencing.",
+    "memoryHook": "Fast reader, weak summary -> Teach explicit Comprehension Strategies."
+  },
+  {
+    "id": "eng-010",
+    "competencyTag": "Second Language Acquisition — Krashen Affective Filter",
+    "subject": "Major",
+    "majorName": "English",
+    "tier": "Actual LET",
+    "language": "English",
+    "stem": "Whenever students are mocked for minor accent slips, they stop volunteering to speak in English class. Which Krashen hypothesis explains why their language acquisition stalls?",
+    "keyClues": ["mocked for minor accent slips", "stop volunteering", "Krashen hypothesis"],
+    "options": [
+      { "key": "A", "text": "Affective Filter Hypothesis", "distractorAnalysis": "High anxiety, embarrassment, and low self-confidence raise a mental filter that blocks input." },
+      { "key": "B", "text": "Natural Order Hypothesis", "distractorAnalysis": "Describes predictable sequence of acquiring grammatical morphemes." },
+      { "key": "C", "text": "Monitor Hypothesis", "distractorAnalysis": "Explains how conscious grammar rules edit output when time and focus permit." },
+      { "key": "D", "text": "Contrastive Analysis Hypothesis", "distractorAnalysis": "Not one of Krashen's five hypotheses; compares L1 and L2 structures." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Krashen argues that anxiety and fear of ridicule raise the affective filter, preventing even comprehensible input from reaching the learner's language acquisition device.",
+    "memoryHook": "High Anxiety = High Affective Filter (blocks learning)."
+  }
+]

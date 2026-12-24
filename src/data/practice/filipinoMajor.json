@@ -1,0 +1,192 @@
+[
+  {
+    "id": "fil-001",
+    "competencyTag": "Ponolohiya — Ponemang Suprasegmental",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Sa pangungusap na 'Magdala ka ng BA-ga para sa ihawan' kumpara sa 'May ba-GA siya sa kaliwang dibdib', aling ponemang suprasegmental ang nagbago ng kahulugan ng salita?",
+    "keyClues": ["BA-ga", "ba-GA", "nagbago ng kahulugan"],
+    "options": [
+      { "key": "A", "text": "Diin (stress)", "distractorAnalysis": "Ang paglipat ng bigat ng pagbigkas sa pantig ang direktang nagpaiba sa kahulugan ng baga (uling vs. bahagi ng katawan)." },
+      { "key": "B", "text": "Antala o hinto", "distractorAnalysis": "Ang hinto ay saglit na pagtigil sa loob ng pangungusap, hindi sa diin ng pantig." },
+      { "key": "C", "text": "Tono o intonasyon", "distractorAnalysis": "Tumutukoy sa taas-baba ng tinig upang ipakita ang damdamin o uri ng pangungusap." },
+      { "key": "D", "text": "Diptonggo", "distractorAnalysis": "Isang uri ng ponemang segmental, hindi suprasegmental." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Ang diin ay ang lakas o bigat ng pagbigkas sa isang pantig. Kapag nagbago ang posisyon ng diin sa isang salitang magkatulad ang baybay, nagbabago rin ang kahulugan nito (hal. BU-kas vs. bu-KAS).",
+    "memoryHook": "Magkaparehong baybay, ibang diin = ibang kahulugan."
+  },
+  {
+    "id": "fil-002",
+    "competencyTag": "Morpolohiya — Pagbabagong Morpoponemiko",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Alin sa mga sumusunod na salita ang nagpapakita ng asimilasyong ganap?",
+    "keyClues": ["asimilasyong ganap", "nawawala ang unang tunog ng salitang-ugat"],
+    "options": [
+      { "key": "A", "text": "Panali (mula sa pang- + tali)", "distractorAnalysis": "Nagbago ang 'ng' sa 'n' at nawala ang unang katinig na 't' ng salitang-ugat kaya ganap na asimilasyon." },
+      { "key": "B", "text": "Pangbayan na naging pambayan", "distractorAnalysis": "Asimilasyong di-ganap dahil nanatili ang 'b' ng salitang-ugat." },
+      { "key": "C", "text": "Aklat na naging aklatan", "distractorAnalysis": "Simpleng paghuhulapi lamang na walang pagbabago sa tunog." },
+      { "key": "D", "text": "Takip + -an na naging takpan", "distractorAnalysis": "Halimbawa ng pagkakaltas ng ponema, hindi asimilasyon." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Sa asimilasyong ganap, bukod sa pagbabago ng tunog ng panlapi batay sa kasunod na katinig, nawawala rin ang unang ponema ng salitang-ugat (pang- + tali -> pan + tali -> panali).",
+    "memoryHook": "Ganap = nagbago ang panlapi AT nawala ang unang katinig ng ugat."
+  },
+  {
+    "id": "fil-003",
+    "competencyTag": "Sintaksis — Pokus ng Pandiwa",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Topnotcher",
+    "language": "Filipino",
+    "stem": "Sa pangungusap na 'Pinagluto ni Aling Rosa ng sinigang ang mga bisita', ano ang pokus ng pandiwa?",
+    "keyClues": ["Pinagluto", "ang mga bisita", "nakikinabang"],
+    "options": [
+      { "key": "A", "text": "Pokus sa tagatanggap o benepaktibo", "distractorAnalysis": "Ang simunong 'ang mga bisita' ang pinaglalaanan ng kilos na pagluto." },
+      { "key": "B", "text": "Pokus sa tagaganap o aktor", "distractorAnalysis": "Nasa 'ni Aling Rosa' ang tagaganap, hindi ito ang simuno ng pangungusap." },
+      { "key": "C", "text": "Pokus sa layon o gol", "distractorAnalysis": "Ang layong 'ng sinigang' ay hindi pinangungunahan ng panandang 'ang'." },
+      { "key": "D", "text": "Pokus sa kagamitan o instrumental", "distractorAnalysis": "Walang bagay o kasangkapang ginamit bilang simuno sa pangungusap." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Kapag ang paksa o simuno (may panandang 'ang') ang tumatanggap o pinaglalaanan ng kilos, ang pandiwa ay nasa pokus sa tagatanggap o benepaktibo (karaniwang panlapi: i-, ipag-, pinagluto).",
+    "memoryHook": "Hanapin ang 'ang' -> Sino ang nakinabang? = Benepaktibo."
+  },
+  {
+    "id": "fil-004",
+    "competencyTag": "Panitikang Pilipino — Panahon ng Kastila",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Bakit gumamit ng talinghaga at malayong kahariang Europeo si Francisco Balagtas sa akdang Florante at Laura?",
+    "keyClues": ["talinghaga", "malayong kahariang Europeo", "Francisco Balagtas"],
+    "options": [
+      { "key": "A", "text": "Upang mailusot sa mahigpit na sensura ang kanyang pagtuligsa sa pang-aapi", "distractorAnalysis": "Mahusay na paggamit ng alegorya laban sa censorship noong panahon ng kolonyalismong Kastila." },
+      { "key": "B", "text": "Sapagkat ipinagbawal ng gobyerno ang pagsulat ng anumang awit tungkol sa pag-ibig", "distractorAnalysis": "Pinapayagan ang mga korido at awit tungkol sa pag-ibig at relihiyon." },
+      { "key": "C", "text": "Dahil hindi siya nakaranas ng buhay sa Pilipinas noong kanyang kabataan", "distractorAnalysis": "Lumaki at naranasan ni Balagtas ang lipunang Pilipino sa Bulacan at Tondo." },
+      { "key": "D", "text": "Upang gayahin lamang ang mga banyagang nobela nang walang layuning panlipunan", "distractorAnalysis": "May malinaw na apat na himagsik at kamalayang panlipunan ang akda." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Ginamit ni Balagtas ang Albanya bilang alegorya ng Pilipinas upang ligtas na maipahayag ang pagtutol sa maling pamamalakad, maling pananampalataya, at kawalan ng katarungan.",
+    "memoryHook": "Albanya sa Florante = alegorya ng Pilipinas laban sa sensura."
+  },
+  {
+    "id": "fil-005",
+    "competencyTag": "Pagtuturo ng Filipino — Komunikatibong Dulog",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "HOTS",
+    "language": "Filipino",
+    "stem": "Sa klase sa Baitang 9, nais ni G. Santos na mapaunlad ang kakayahang pragmatik ng mga mag-aaral sa paggamit ng Filipino. Aling gawain ang pinakaangkop?",
+    "keyClues": ["kakayahang pragmatik", "angkop na gawain", "paggamit ng Filipino"],
+    "options": [
+      { "key": "A", "text": "Role-play ng pakikipag-usap sa barangay, guro, at kaibigan gamit ang angkop na rehistro", "distractorAnalysis": "Sinusukat ang tamang pagpili ng wika batay sa sitwasyon, kausap, at layunin." },
+      { "key": "B", "text": "Pagmemorya ng listahan ng limampung idyoma mula sa diksyunaryo", "distractorAnalysis": "Nakatuon lamang sa bokabularyo nang walang kontekstong sosyal." },
+      { "key": "C", "text": "Pagkopya ng sampung pangungusap at pagtukoy sa simuno at panaguri", "distractorAnalysis": "Sumusukat ng kakayahang gramatikal, hindi pragmatik." },
+      { "key": "D", "text": "Tahimik na pagbilang ng mga pang-uring ginamit sa maikling kuwento", "distractorAnalysis": "Pagsusuring pormal ng istruktura nang walang interaksyong komunikatibo." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Ang kakayahang pragmatik ay ang husay ng tagapagsalita sa pag-aangkop ng pahayag sa kausap, pook, layunin, at ugnayang sosyal—pinakamainam itong malinang sa tunay na interaksyon.",
+    "memoryHook": "Pragmatik = Tamang Wika sa Tamang Sitwasyon at Kausap."
+  },
+  {
+    "id": "fil-006",
+    "competencyTag": "Semantika — Denotasyon at Konotasyon",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Aling pangungusap ang gumagamit ng salitang 'ahas' sa kahulugang konotatibo?",
+    "keyClues": ["ahas", "konotatibo"],
+    "options": [
+      { "key": "A", "text": "Mag-ingat ka sa katrabaho mong ahas dahil iba ang sinasabi niya kapag nakatalikod ka.", "distractorAnalysis": "Ginamit ang 'ahas' bilang simbolo ng taong taksil o mapanlinlang." },
+      { "key": "B", "text": "May nakitang mahabang ahas sa likod ng lumang bodega sa bukid.", "distractorAnalysis": "Denotatibo: literal na reptilyang hayop ang tinutukoy." },
+      { "key": "C", "text": "Walang paa ang ahas at gumagapang ito gamit ang kaliskis sa tiyan.", "distractorAnalysis": "Siyentipiko at literal na paglalarawan (denotatibo)." },
+      { "key": "D", "text": "Ipinagbabawal ng paaralan ang pagdadala ng kahit anong buhay na ahas sa klase.", "distractorAnalysis": "Literal na hayop pa rin ang tinutukoy." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Ang konotasyon ay ang pahiwatig o simbolikong kahulugan ng salita na hinango sa kultura at karanasan (ahas = taksil), samantalang ang denotasyon ay ang literal na kahulugan sa diksyunaryo.",
+    "memoryHook": "Denotasyon = Diksyunaryo | Konotasyon = Kultura / Pahiwatig."
+  },
+  {
+    "id": "fil-007",
+    "competencyTag": "Retorika — Mga Tayutay",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Actual LET",
+    "language": "Filipino",
+    "stem": "Tukuyin ang tayutay sa taludtod na: 'Umiiyak ang langit sa paglisan ng matapat na pinuno.'",
+    "keyClues": ["Umiiyak ang langit", "katangiang pantao"],
+    "options": [
+      { "key": "A", "text": "Pagsasatao (Personipikasyon)", "distractorAnalysis": "Binibigyan ng kilos ng tao (pag-iyak) ang isang walang buhay na bagay (langit)." },
+      { "key": "B", "text": "Pagtutulad (Simili)", "distractorAnalysis": "Walang ginamit na panandang 'parang', 'tulad ng', o 'kawangis'." },
+      { "key": "C", "text": "Pagmamalabis (Hayperbole)", "distractorAnalysis": "Pangunahing nakatuon sa pagbibigay-buhay sa langit, hindi sa eksaherasyon ng sukat." },
+      { "key": "D", "text": "Pagtawag (Apostrope)", "distractorAnalysis": "Hindi direktang kinakausap ang langit gamit ang 'O'." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Sa pagsasatao o personipikasyon, ang damdamin, talino, o gawi ng tao ay ikinakapit sa mga bagay, kalikasan, o ideyang walang buhay.",
+    "memoryHook": "Bagay na kumikilos parang tao = Pagsasatao."
+  },
+  {
+    "id": "fil-008",
+    "competencyTag": "Kasaysayan ng Wikang Pambansa — Artikulo XIV",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Topnotcher",
+    "language": "Filipino",
+    "stem": "Ano ang pangunahing pagkakaiba ng 'Pilipino' (1959) sa 'Filipino' batay sa Konstitusyong 1987?",
+    "keyClues": ["Pilipino (1959)", "Filipino", "Konstitusyong 1987"],
+    "options": [
+      { "key": "A", "text": "Ang Filipino ay bukas sa pagpayaman mula sa iba't ibang wika sa Pilipinas at iba pang wika", "distractorAnalysis": "Kinikilala ng 1987 Constitution ang inklusibo at dinamikong ebolusyon ng pambansang wika." },
+      { "key": "B", "text": "Ang Filipino ay nakabatay lamang sa purong Tagalog nang walang hiram na salita", "distractorAnalysis": "Iyan ang dating pagkakaunawa sa Pilipino/Tagalog, hindi sa Filipino." },
+      { "key": "C", "text": "Inalis ng Filipino ang alpabetong Latin sa lahat ng opisyal na dokumento", "distractorAnalysis": "Gumagamit ang Filipino ng modernong alpabetong may 28 titik." },
+      { "key": "D", "text": "Limitado lamang ang Filipino sa pagsasalita at hindi sa panitikan o agham", "distractorAnalysis": "Nilalayon nitong maging wikang intelektuwalisado sa lahat ng larangan." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Itinatakda ng Artikulo XIV, Seksiyon 6 ng Konstitusyong 1987 na ang wikang pambansa ay Filipino at habang nililinang ay dapat payabungin at pagyamanin batay sa umiiral na mga wika sa Pilipinas at iba pang wika.",
+    "memoryHook": "Filipino (1987) = Inklusibo, dinamiko, at yumayaman."
+  },
+  {
+    "id": "fil-009",
+    "competencyTag": "Pagbasa at Pagsulat — Tekstong Persuweysib",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "Topnotcher",
+    "language": "Filipino",
+    "stem": "Isang manunulat ang gumagamit ng datos mula sa PSA at testimonya ng mga eksperto sa kalusugan upang hikayatin ang mga magulang na pabakunahan ang mga anak. Aling paraan ng panghihikayat ang binibigyang-diin?",
+    "keyClues": ["datos mula sa PSA", "testimonya ng mga eksperto", "hikayatin"],
+    "options": [
+      { "key": "A", "text": "Logos at Ethos", "distractorAnalysis": "Ang estadistika ay logos (lohika) at ang kredibilidad ng eksperto ay ethos." },
+      { "key": "B", "text": "Pathos lamang", "distractorAnalysis": "Hindi nakatuon sa emosyonal na pagpapaiyak o takot ang datos at eksperto." },
+      { "key": "C", "text": "Ad hominem", "distractorAnalysis": "Isang lihis na pangangatwiran na umatake sa pagkatao, hindi ebidensya." },
+      { "key": "D", "text": "Bandwagon", "distractorAnalysis": "Panghihikayat dahil lamang sa ginagawa ng nakararami." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Pinagsasama ng may-akda ang logos (ebidensyang nakabatay sa datos) at ethos (kredibilidad ng kinikilalang eksperto) upang maging kapani-paniwala ang argumentong persuweysib.",
+    "memoryHook": "Ethos = Kredibilidad | Logos = Lohika/Datos | Pathos = Damdamin."
+  },
+  {
+    "id": "fil-010",
+    "competencyTag": "Pananaliksik sa Filipino — Etika sa Pananaliksik",
+    "subject": "Major",
+    "majorName": "Filipino",
+    "tier": "HOTS",
+    "language": "Filipino",
+    "stem": "Sa pagsasagawa ng pakikipanayam sa mga katutubong manghahabi para sa tesis sa Filipino, alin ang pinakamahalagang hakbang bago irekord ang kanilang salaysay?",
+    "keyClues": ["pakikipanayam", "katutubong manghahabi", "bago irekord"],
+    "options": [
+      { "key": "A", "text": "Kumuha ng malinaw at boluntaryong pahintulot (informed consent) at ipaliwanag ang layunin ng pag-aaral", "distractorAnalysis": "Nagpapanatili ng dignidad, karapatan, at tiwala ng mga kalahok sa pananaliksik." },
+      { "key": "B", "text": "Mag-rekord nang palihim upang maging lubos na natural ang kanilang sagot", "distractorAnalysis": "Malubhang paglabag sa etika ng pananaliksik at privacy ng kalahok." },
+      { "key": "C", "text": "I-post agad sa social media ang video bago pa suriin ang mga datos", "distractorAnalysis": "Lumalabag sa kumpidensyalidad at akademikong proseso." },
+      { "key": "D", "text": "Baguhin ang kanilang sinabi upang tumugma sa paunang haka-haka ng mananaliksik", "distractorAnalysis": "Pagmamanipula ng datos (falsification) na labag sa integridad." }
+    ],
+    "correctKey": "A",
+    "rationaleMain": "Pinahahalagahan ng etikal na pananaliksik ang boluntaryong pagsang-ayon (informed consent), paggalang sa kultura, at proteksyon ng pagkakakilanlan ng mga kalahok.",
+    "memoryHook": "Etika sa Pananaliksik = Pahintulot muna bago rekord."
+  }
+]
