@@ -18,10 +18,12 @@ import {
   db,
   KV_KEYS,
   readActiveSessionFromDb,
+  readDeletedIdsFromDb,
   readKv,
   readSettingsFromDb,
   readStreakFromDb,
   writeActiveSessionToDb,
+  writeDeletedIdsToDb,
   writeKv,
   writeSettingsToDb,
   writeStreakToDb,
@@ -40,6 +42,19 @@ import { prepareExamQuestions } from '../utils/shuffle';
 import { PRC_SECONDS_PER_QUESTION } from '../constants/prcStandards';
 import { calcPercent } from '../utils/scoring';
 import { computeNextStreak, sortAttemptsNewestFirst } from '../utils/dates';
+import {
+  addDeletedIds,
+  computeFolderDeletionPlan,
+  createEmptyDeletedIds,
+  filterOutDeleted,
+  isProtectedDeck,
+  normalizeDeletedIds,
+  removeDeletedIds,
+  shouldClearActiveSessionForDecks,
+  stripDeletedFileIds,
+  type DeletedIdsRegistry,
+  type FolderDeleteMode,
+} from '../utils/deletion';
 
 interface ToastMessage {
   id: string;
@@ -58,6 +73,7 @@ interface AppState {
   attempts: ExamAttempt[];
   mistakes: MistakeEntry[];
   studyHubItems: StudyHubItem[];
+  deletedIds: DeletedIdsRegistry;
   activeSession: ActiveSession | null;
   runningExam: boolean;
   preloadedFileIdsForCreate: string[];
@@ -74,16 +90,17 @@ interface AppState {
   // Folder & File Library actions
   createFolder: (name: string, subject: ReviewerFolder['subject'], colorTag?: string) => Promise<ReviewerFolder>;
   togglePinFolder: (folderId: string) => Promise<void>;
-  deleteFolder: (folderId: string) => Promise<void>;
+  deleteFolder: (folderId: string, mode?: FolderDeleteMode) => Promise<boolean>;
   saveFile: (file: StoredFile) => Promise<void>;
   updateFile: (fileId: string, partial: Partial<StoredFile>) => Promise<void>;
-  deleteFile: (fileId: string) => Promise<void>;
+  deleteFile: (fileId: string) => Promise<boolean>;
+  deleteFiles: (fileIds: string[]) => Promise<boolean>;
   openCreateWithFiles: (fileIds: string[]) => void;
   clearPreloadedFiles: () => void;
 
   // Deck & Question actions
   saveDeckWithQuestions: (deck: ExamDeck, newQuestions: Question[]) => Promise<void>;
-  deleteDeck: (deckId: string) => Promise<void>;
+  deleteDeck: (deckId: string) => Promise<boolean>;
   appendQuestionsToPracticeDeck: (deckId: string, newQuestions: Question[]) => Promise<void>;
 
   // Exam Engine lifecycle
@@ -101,6 +118,9 @@ interface AppState {
 
   // Study Hub actions
   addStudyHubItem: (item: StudyHubItem) => Promise<{ added: boolean }>;
+  deleteStudyHubItem: (itemId: string) => Promise<boolean>;
+  deleteStudyHubItems: (itemIds: string[]) => Promise<boolean>;
+  restoreSampleStudyHubPacks: () => Promise<number>;
   flagStudyHubItem: (itemId: string) => Promise<void>;
   saveHubFileToLibrary: (item: StudyHubItem) => Promise<StoredFile | null>;
   saveHubDeckLocally: (item: StudyHubItem) => Promise<ExamDeck | null>;
@@ -143,6 +163,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   attempts: [],
   mistakes: [],
   studyHubItems: [],
+  deletedIds: createEmptyDeletedIds(),
   activeSession: null,
   runningExam: false,
   preloadedFileIdsForCreate: [],
@@ -152,13 +173,20 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   hydrate: async () => {
     try {
-      const alreadySeeded = await readKv<boolean>(KV_KEYS.SEEDED);
+      const [alreadySeeded, persistedDeletedIds] = await Promise.all([
+        readKv<boolean>(KV_KEYS.SEEDED),
+        readDeletedIdsFromDb(),
+      ]);
       const { decks: practiceDecks, questions: practiceQuestions } = await loadAllPracticeBanks();
 
       if (!alreadySeeded) {
         await writeSettingsToDb(DEFAULT_SETTINGS);
-        await db.folders.bulkPut(SEED_FOLDERS);
-        await db.files.bulkPut(SEED_FILES);
+        const seedFolders = filterOutDeleted(SEED_FOLDERS, persistedDeletedIds.folderIds);
+        const seedFiles = filterOutDeleted(SEED_FILES, persistedDeletedIds.fileIds);
+        const seedHub = filterOutDeleted(buildSeedStudyHubItems(), persistedDeletedIds.studyHubIds);
+
+        if (seedFolders.length > 0) await db.folders.bulkPut(seedFolders);
+        if (seedFiles.length > 0) await db.files.bulkPut(seedFiles);
         await db.questions.bulkPut(practiceQuestions);
 
         // Compute starter deck stats strictly from SEED_ATTEMPTS
@@ -172,11 +200,13 @@ export const useAppStore = create<AppState>((set, get) => ({
         await db.decks.bulkPut(seededDecks);
         await db.attempts.bulkPut(SEED_ATTEMPTS);
         await db.mistakes.bulkPut(SEED_MISTAKES);
-        await db.studyHubItems.bulkPut(buildSeedStudyHubItems());
+        if (seedHub.length > 0) await db.studyHubItems.bulkPut(seedHub);
         await writeStreakToDb({ streakDays: 4, lastStudyDate: new Date().toISOString().slice(0, 10) });
+        await writeDeletedIdsToDb(persistedDeletedIds);
         await writeKv(KV_KEYS.SEEDED, true);
       } else {
-        // Ensure built-in practice questions/decks always exist even after resets
+        // Ensure built-in practice questions/decks always exist even after resets.
+        // Never re-seed deleted Study Hub items, files, folders, or user decks.
         const existingQIds = new Set((await db.questions.toArray()).map((q) => q.id));
         const missingQs = practiceQuestions.filter((q) => !existingQIds.has(q.id));
         if (missingQs.length > 0) await db.questions.bulkPut(missingQs);
@@ -201,19 +231,39 @@ export const useAppStore = create<AppState>((set, get) => ({
         ]);
 
       const mergedSettings = { ...DEFAULT_SETTINGS, ...(settings ?? {}) };
+      if (mergedSettings.aiProvider === 'gemini' && (!mergedSettings.aiModelName.trim() || mergedSettings.aiModelName.trim() === 'gemini-2.5-flash' || mergedSettings.aiModelName.includes('/'))) {
+        mergedSettings.aiModelName = 'gemini-helium';
+      } else if (mergedSettings.aiProvider === 'openrouter' && (!mergedSettings.aiModelName.trim() || mergedSettings.aiModelName.trim() === 'gemini-helium' || mergedSettings.aiModelName.trim() === 'gemini-3.5-flash-lite' || (!mergedSettings.aiModelName.includes('/') && mergedSettings.aiModelName.startsWith('gemini-')))) {
+        mergedSettings.aiModelName = 'openrouter/free';
+      }
       applyThemeAttributes(mergedSettings);
+
+      const safeHub = filterOutDeleted(dedupeStudyHubItems(rawHub), persistedDeletedIds.studyHubIds);
+      const safeFiles = filterOutDeleted(files, persistedDeletedIds.fileIds);
+      const safeDecks = decks.filter(
+        (d) => isProtectedDeck(d) || !persistedDeletedIds.deckIds.includes(d.id)
+      );
+      const existingDeckSet = new Set(safeDecks.map((d) => d.id));
+      const safeActiveSession =
+        activeSession && !activeSession.isMistakeBankRun && !existingDeckSet.has(activeSession.deckId)
+          ? null
+          : activeSession;
+      if (activeSession && !safeActiveSession) {
+        await writeActiveSessionToDb(null);
+      }
 
       set({
         hydrated: true,
         settings: mergedSettings,
         folders,
-        files,
-        decks,
+        files: safeFiles,
+        decks: safeDecks,
         questions,
         attempts: sortAttemptsNewestFirst(attempts),
         mistakes,
-        studyHubItems: dedupeStudyHubItems(rawHub),
-        activeSession,
+        studyHubItems: safeHub,
+        deletedIds: persistedDeletedIds,
+        activeSession: safeActiveSession,
         streakDays: streak.streakDays || 0,
         lastStudyDate: streak.lastStudyDate,
       });
@@ -262,24 +312,77 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((s) => ({ folders: s.folders.map((f) => (f.id === folderId ? updated : f)) }));
   },
 
-  deleteFolder: async (folderId) => {
-    await db.folders.delete(folderId);
-    // Keep files safe by moving them to the first remaining folder or General
-    const remaining = get().folders.filter((f) => f.id !== folderId);
-    const fallbackFolderId = remaining[0]?.id ?? 'folder-gened';
-    const affected = get().files.filter((f) => f.folderId === folderId);
-    for (const f of affected) {
-      await db.files.put({ ...f, folderId: fallbackFolderId });
+  deleteFolder: async (folderId, mode = 'move') => {
+    const { folders, files, deletedIds, preloadedFileIdsForCreate } = get();
+    const target = folders.find((f) => f.id === folderId);
+    if (!target) return false;
+
+    const plan = computeFolderDeletionPlan(folders, files, folderId, mode);
+    let nextDeleted = addDeletedIds(deletedIds, 'folderIds', [folderId]);
+    if (plan.fileIdsToDelete.length > 0) {
+      nextDeleted = addDeletedIds(nextDeleted, 'fileIds', plan.fileIdsToDelete);
     }
-    set((s) => ({
-      folders: remaining,
-      files: s.files.map((f) => (f.folderId === folderId ? { ...f, folderId: fallbackFolderId } : f)),
-    }));
+
+    try {
+      await db.transaction('rw', [db.folders, db.files, db.kv], async () => {
+        await db.folders.delete(folderId);
+        if (plan.createdFallbackFolder) {
+          await db.folders.put(plan.createdFallbackFolder);
+        }
+        if (plan.fileIdsToDelete.length > 0) {
+          await db.files.bulkDelete(plan.fileIdsToDelete);
+        }
+        if (plan.filesToUpdate.length > 0) {
+          await db.files.bulkPut(plan.filesToUpdate);
+        }
+        await writeDeletedIdsToDb(nextDeleted);
+      });
+
+      set({
+        folders: plan.remainingFolders,
+        files: plan.nextFiles,
+        deletedIds: nextDeleted,
+        preloadedFileIdsForCreate: stripDeletedFileIds(
+          preloadedFileIdsForCreate,
+          plan.fileIdsToDelete
+        ),
+      });
+
+      if (mode === 'delete_all') {
+        get().setBanner(
+          `Deleted "${target.name}" and ${plan.fileIdsToDelete.length} file${plan.fileIdsToDelete.length === 1 ? '' : 's'} inside.`,
+          'info'
+        );
+      } else {
+        const movedCount = plan.filesToUpdate.length;
+        get().setBanner(
+          movedCount > 0
+            ? `Deleted "${target.name}" and moved ${movedCount} file${movedCount === 1 ? '' : 's'} to Unfiled.`
+            : `Deleted folder "${target.name}".`,
+          'info'
+        );
+      }
+      return true;
+    } catch (err) {
+      console.error('Failed to delete folder:', err);
+      get().setBanner(
+        err instanceof Error ? `Could not delete folder: ${err.message}` : 'Could not delete folder from local storage.',
+        'error'
+      );
+      return false;
+    }
   },
 
   saveFile: async (file) => {
     await db.files.put(file);
-    set((s) => ({ files: [file, ...s.files.filter((f) => f.id !== file.id)] }));
+    const nextDeleted = removeDeletedIds(get().deletedIds, 'fileIds', [file.id]);
+    if (nextDeleted.fileIds.length !== get().deletedIds.fileIds.length) {
+      await writeDeletedIdsToDb(nextDeleted);
+    }
+    set((s) => ({
+      files: [file, ...s.files.filter((f) => f.id !== file.id)],
+      deletedIds: nextDeleted,
+    }));
   },
 
   updateFile: async (fileId, partial) => {
@@ -291,8 +394,44 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteFile: async (fileId) => {
-    await db.files.delete(fileId);
-    set((s) => ({ files: s.files.filter((f) => f.id !== fileId) }));
+    return get().deleteFiles([fileId]);
+  },
+
+  deleteFiles: async (fileIds) => {
+    const uniqueIds = Array.from(new Set(fileIds.filter(Boolean)));
+    if (uniqueIds.length === 0) return false;
+    const removeSet = new Set(uniqueIds);
+    const { files, deletedIds, preloadedFileIdsForCreate } = get();
+    const targetNames = files.filter((f) => removeSet.has(f.id)).map((f) => f.name);
+    const nextDeleted = addDeletedIds(deletedIds, 'fileIds', uniqueIds);
+
+    try {
+      await db.transaction('rw', [db.files, db.kv], async () => {
+        await db.files.bulkDelete(uniqueIds);
+        await writeDeletedIdsToDb(nextDeleted);
+      });
+
+      set({
+        files: files.filter((f) => !removeSet.has(f.id)),
+        deletedIds: nextDeleted,
+        preloadedFileIdsForCreate: stripDeletedFileIds(preloadedFileIdsForCreate, uniqueIds),
+      });
+
+      get().setBanner(
+        uniqueIds.length === 1 && targetNames[0]
+          ? `Deleted "${targetNames[0]}" from this device.`
+          : `Deleted ${uniqueIds.length} files from My Reviewer Library.`,
+        'info'
+      );
+      return true;
+    } catch (err) {
+      console.error('Failed to delete file(s):', err);
+      get().setBanner(
+        err instanceof Error ? `Could not delete file(s): ${err.message}` : 'Could not delete file(s) from local storage.',
+        'error'
+      );
+      return false;
+    }
   },
 
   openCreateWithFiles: (fileIds) => {
@@ -304,18 +443,57 @@ export const useAppStore = create<AppState>((set, get) => ({
   saveDeckWithQuestions: async (deck, newQuestions) => {
     await db.questions.bulkPut(newQuestions);
     await db.decks.put(deck);
+    const nextDeleted = removeDeletedIds(get().deletedIds, 'deckIds', [deck.id]);
+    if (nextDeleted.deckIds.length !== get().deletedIds.deckIds.length) {
+      await writeDeletedIdsToDb(nextDeleted);
+    }
     set((s) => ({
       questions: [
         ...s.questions.filter((q) => !newQuestions.some((nq) => nq.id === q.id)),
         ...newQuestions,
       ],
       decks: [deck, ...s.decks.filter((d) => d.id !== deck.id)],
+      deletedIds: nextDeleted,
     }));
   },
 
   deleteDeck: async (deckId) => {
-    await db.decks.delete(deckId);
-    set((s) => ({ decks: s.decks.filter((d) => d.id !== deckId) }));
+    const { decks, activeSession, deletedIds } = get();
+    const target = decks.find((d) => d.id === deckId);
+    if (!target) return false;
+    if (isProtectedDeck(target)) {
+      get().setBanner('Built-in offline Practice banks are protected and cannot be deleted.', 'warning');
+      return false;
+    }
+
+    const nextDeleted = addDeletedIds(deletedIds, 'deckIds', [deckId]);
+    const clearSession = shouldClearActiveSessionForDecks(activeSession, [deckId]);
+
+    try {
+      await db.transaction('rw', [db.decks, db.kv], async () => {
+        await db.decks.delete(deckId);
+        await writeDeletedIdsToDb(nextDeleted);
+        if (clearSession) {
+          await writeActiveSessionToDb(null);
+        }
+      });
+
+      set((s) => ({
+        decks: s.decks.filter((d) => d.id !== deckId),
+        deletedIds: nextDeleted,
+        activeSession: clearSession ? null : s.activeSession,
+        runningExam: clearSession ? false : s.runningExam,
+      }));
+      get().setBanner(`Deleted exam "${target.title}". Past score history was kept intact.`, 'info');
+      return true;
+    } catch (err) {
+      console.error('Failed to delete exam deck:', err);
+      get().setBanner(
+        err instanceof Error ? `Could not delete exam: ${err.message}` : 'Could not delete exam from local storage.',
+        'error'
+      );
+      return false;
+    }
   },
 
   appendQuestionsToPracticeDeck: async (deckId, newQuestions) => {
@@ -606,9 +784,97 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (deduped.length === current.length) {
       return { added: false };
     }
-    await db.studyHubItems.put(deduped[0]);
-    set({ studyHubItems: deduped });
+    const nextDeleted = removeDeletedIds(get().deletedIds, 'studyHubIds', [item.id, deduped[0].id]);
+    await db.transaction('rw', [db.studyHubItems, db.kv], async () => {
+      await db.studyHubItems.put(deduped[0]);
+      if (nextDeleted.studyHubIds.length !== get().deletedIds.studyHubIds.length) {
+        await writeDeletedIdsToDb(nextDeleted);
+      }
+    });
+    set({ studyHubItems: deduped, deletedIds: nextDeleted });
     return { added: true };
+  },
+
+  deleteStudyHubItem: async (itemId) => {
+    return get().deleteStudyHubItems([itemId]);
+  },
+
+  deleteStudyHubItems: async (itemIds) => {
+    const uniqueIds = Array.from(new Set(itemIds.filter(Boolean)));
+    if (uniqueIds.length === 0) return false;
+    const removeSet = new Set(uniqueIds);
+    const { studyHubItems, deletedIds } = get();
+    const targetTitles = studyHubItems.filter((i) => removeSet.has(i.id)).map((i) => i.title);
+    const nextDeleted = addDeletedIds(deletedIds, 'studyHubIds', uniqueIds);
+
+    try {
+      await db.transaction('rw', [db.studyHubItems, db.kv], async () => {
+        await db.studyHubItems.bulkDelete(uniqueIds);
+        await writeDeletedIdsToDb(nextDeleted);
+      });
+
+      set({
+        studyHubItems: studyHubItems.filter((i) => !removeSet.has(i.id)),
+        deletedIds: nextDeleted,
+      });
+
+      get().setBanner(
+        uniqueIds.length === 1 && targetTitles[0]
+          ? `Removed "${targetTitles[0]}" from Study Hub. Any saved offline copy in your library was kept.`
+          : `Removed ${uniqueIds.length} Study Hub packs. Saved offline copies were kept intact.`,
+        'info'
+      );
+      return true;
+    } catch (err) {
+      console.error('Failed to delete Study Hub item(s):', err);
+      get().setBanner(
+        err instanceof Error
+          ? `Could not delete Study Hub pack(s): ${err.message}`
+          : 'Could not delete Study Hub pack(s) from local storage.',
+        'error'
+      );
+      return false;
+    }
+  },
+
+  restoreSampleStudyHubPacks: async () => {
+    try {
+      const sampleItems = buildSeedStudyHubItems();
+      const sampleIds = sampleItems.map((i) => i.id);
+      const { studyHubItems, deletedIds } = get();
+      const existingIds = new Set(studyHubItems.map((i) => i.id));
+      const toRestore = sampleItems.filter((i) => !existingIds.has(i.id));
+      const nextDeleted = removeDeletedIds(deletedIds, 'studyHubIds', sampleIds);
+
+      await db.transaction('rw', [db.studyHubItems, db.kv], async () => {
+        if (toRestore.length > 0) {
+          await db.studyHubItems.bulkPut(toRestore);
+        }
+        await writeDeletedIdsToDb(nextDeleted);
+      });
+
+      const merged = dedupeStudyHubItems([...toRestore, ...studyHubItems]);
+      set({ studyHubItems: merged, deletedIds: nextDeleted });
+
+      if (toRestore.length > 0) {
+        get().setBanner(
+          `Restored ${toRestore.length} sample Study Hub pack${toRestore.length === 1 ? '' : 's'}.`,
+          'success'
+        );
+      } else {
+        get().setBanner('All sample Study Hub packs are already in your feed.', 'info');
+      }
+      return toRestore.length;
+    } catch (err) {
+      console.error('Failed to restore sample Study Hub packs:', err);
+      get().setBanner(
+        err instanceof Error
+          ? `Could not restore sample packs: ${err.message}`
+          : 'Could not restore sample Study Hub packs.',
+        'error'
+      );
+      return 0;
+    }
   },
 
   flagStudyHubItem: async (itemId) => {
@@ -673,6 +939,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   restoreFromBackup: async (payload) => {
+    const nextDeleted = normalizeDeletedIds(payload.deletedIds);
     await db.transaction(
       'rw',
       [db.folders, db.files, db.decks, db.questions, db.attempts, db.mistakes, db.studyHubItems, db.kv],
@@ -694,6 +961,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         if (payload.studyHubItems.length) await db.studyHubItems.bulkPut(dedupeStudyHubItems(payload.studyHubItems));
         await writeSettingsToDb(payload.settings);
         await writeStreakToDb({ streakDays: payload.streakDays, lastStudyDate: payload.lastStudyDate });
+        await writeDeletedIdsToDb(nextDeleted);
         await writeKv(KV_KEYS.SEEDED, true);
       }
     );
@@ -708,10 +976,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       attempts: sortAttemptsNewestFirst(payload.attempts),
       mistakes: payload.mistakes,
       studyHubItems: dedupeStudyHubItems(payload.studyHubItems),
+      deletedIds: nextDeleted,
       streakDays: payload.streakDays,
       lastStudyDate: payload.lastStudyDate,
       activeSession: null,
       runningExam: false,
+      preloadedFileIdsForCreate: [],
     });
     get().setBanner('Full backup restored cleanly on this device.', 'success');
   },
@@ -744,8 +1014,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   // STRICTLY SEPARATE: Clears uploaded files & custom folders — NEVER touches exam stats!
   clearReviewerLibraryOnly: async () => {
-    await db.files.clear();
-    await db.folders.clear();
+    const existingFileIds = get().files.map((f) => f.id);
+    const nextDeleted = addDeletedIds(get().deletedIds, 'fileIds', existingFileIds);
     const defaultFolder: ReviewerFolder = {
       id: 'folder-gened',
       name: 'General Reviewers',
@@ -755,8 +1025,23 @@ export const useAppStore = create<AppState>((set, get) => ({
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    await db.folders.put(defaultFolder);
-    set({ files: [], folders: [defaultFolder] });
-    get().setBanner('Saved Reviewer Library cleared. Your exam history and analytics were kept safe.', 'info');
+    try {
+      await db.transaction('rw', [db.files, db.folders, db.kv], async () => {
+        await db.files.clear();
+        await db.folders.clear();
+        await db.folders.put(defaultFolder);
+        await writeDeletedIdsToDb(nextDeleted);
+      });
+      set({
+        files: [],
+        folders: [defaultFolder],
+        deletedIds: nextDeleted,
+        preloadedFileIdsForCreate: [],
+      });
+      get().setBanner('Saved Reviewer Library cleared. Your exam history and analytics were kept safe.', 'info');
+    } catch (err) {
+      console.error('Failed to clear reviewer library:', err);
+      get().setBanner('Could not clear Saved Reviewer Library from local storage.', 'error');
+    }
   },
 }));

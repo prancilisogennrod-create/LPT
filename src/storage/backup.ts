@@ -5,11 +5,12 @@ import type {
   Question,
   StoredFile,
 } from '../types/models';
-import { db, readSettingsFromDb, readStreakFromDb } from './db';
+import { db, readDeletedIdsFromDb, readSettingsFromDb, readStreakFromDb } from './db';
 import { DEFAULT_SETTINGS } from '../data/seedData';
 import { dedupeStudyHubItems } from '../utils/dedupe';
 import { formatShortDate } from '../utils/dates';
 import { calcPercent } from '../utils/scoring';
+import { normalizeDeletedIds } from '../utils/deletion';
 
 export function triggerFileDownload(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -49,10 +50,11 @@ export async function downloadStoredFile(file: StoredFile): Promise<void> {
 }
 
 export async function buildBackupPayload(): Promise<BackupPayload> {
-  const [settings, streak, folders, rawFiles, decks, questions, attempts, mistakes, studyHubItems] =
+  const [settings, streak, deletedIds, folders, rawFiles, decks, questions, attempts, mistakes, studyHubItems] =
     await Promise.all([
       readSettingsFromDb(),
       readStreakFromDb(),
+      readDeletedIdsFromDb(),
       db.folders.toArray(),
       db.files.toArray(),
       db.decks.toArray(),
@@ -78,6 +80,7 @@ export async function buildBackupPayload(): Promise<BackupPayload> {
     studyHubItems,
     streakDays: streak.streakDays,
     lastStudyDate: streak.lastStudyDate,
+    deletedIds,
   };
 }
 
@@ -109,6 +112,7 @@ export function validateBackupPayload(raw: string): BackupPayload {
     studyHubItems: Array.isArray(parsed.studyHubItems) ? dedupeStudyHubItems(parsed.studyHubItems) : [],
     streakDays: Number(parsed.streakDays ?? 0),
     lastStudyDate: parsed.lastStudyDate ?? null,
+    deletedIds: normalizeDeletedIds(parsed.deletedIds),
   };
 }
 

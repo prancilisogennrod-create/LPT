@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -67,17 +67,15 @@ import {
   exportWeakTopicsText,
   validateBackupPayload,
 } from '../storage/backup';
-import { testAiConnection } from '../services/aiProvider';
+import {
+  fetchGeminiServerStatus,
+  PROVIDER_DEFAULT_MODELS,
+  testAiConnection,
+  type GeminiServerStatus,
+} from '../services/aiProvider';
 import { AvatarBadge } from '../components/common/AvatarBadge';
 import { SoftPill, StatusBadge, SubjectBadge, TierBadge } from '../components/common/Badge';
 import { RationalizationCard } from '../components/exam/RationalizationCard';
-
-const PROVIDER_DEFAULT_MODELS: Record<AiProviderType, string> = {
-  local_demo: 'local-demo-offline',
-  gemini: 'gemini-2.5-flash',
-  openrouter: 'google/gemini-2.5-flash',
-  openai: 'gpt-4o-mini',
-};
 
 export function AboutMePage() {
   const settings = useAppStore((s) => s.settings);
@@ -92,6 +90,7 @@ export function AboutMePage() {
   const restoreFromBackup = useAppStore((s) => s.restoreFromBackup);
   const resetStatsAndMistakesOnly = useAppStore((s) => s.resetStatsAndMistakesOnly);
   const clearReviewerLibraryOnly = useAppStore((s) => s.clearReviewerLibraryOnly);
+  const restoreSampleStudyHubPacks = useAppStore((s) => s.restoreSampleStudyHubPacks);
   const setBanner = useAppStore((s) => s.setBanner);
 
   const [subTab, setSubTab] = useState<'analytics' | 'settings'>('analytics');
@@ -110,8 +109,19 @@ export function AboutMePage() {
   const [showApiKey, setShowApiKey] = useState(false);
   const [testingAi, setTestingAi] = useState(false);
   const [aiTestFeedback, setAiTestFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [geminiStatus, setGeminiStatus] = useState<GeminiServerStatus | null>(null);
   const [resetDialog, setResetDialog] = useState<'stats' | 'library' | null>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchGeminiServerStatus().then((status) => {
+      if (active) setGeminiStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Derived Analytics (strictly exact math + newest-first history)
   const sortedAttempts = sortAttemptsNewestFirst(attempts);
@@ -1048,6 +1058,14 @@ export function AboutMePage() {
                 <Download className="h-3.5 w-3.5" />
                 Mistake Bank CSV
               </button>
+              <button
+                type="button"
+                onClick={() => void restoreSampleStudyHubPacks()}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Restore Sample Study Hub Packs
+              </button>
             </div>
 
             <div className="flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-3 sm:flex-row">
@@ -1073,12 +1091,12 @@ export function AboutMePage() {
             </p>
           </section>
 
-          {/* 7. AI Connection Slot (BYOK Local Only — Zero Firebase) */}
+          {/* 7. AI Connection Slot */}
           <section className="space-y-3 rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                7. AI Connection Slot (Local Only — BYOK)
+                7. AI Connection Slot
               </h2>
             </div>
 
@@ -1099,10 +1117,10 @@ export function AboutMePage() {
                   }}
                   className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="local_demo">Local Demo (Offline, Free)</option>
-                  <option value="gemini">Google Gemini API</option>
+                  <option value="gemini">Google Gemini (Default)</option>
                   <option value="openrouter">OpenRouter (Multi-Model Gateway)</option>
                   <option value="openai">OpenAI API</option>
+                  <option value="local_demo">Local Demo (Offline, Free)</option>
                 </select>
               </div>
               <div>
@@ -1113,23 +1131,88 @@ export function AboutMePage() {
                   type="text"
                   value={settings.aiModelName}
                   onChange={(e) => void updateSettings({ aiModelName: e.target.value })}
-                  placeholder="gemini-2.5-flash"
+                  placeholder={PROVIDER_DEFAULT_MODELS[settings.aiProvider]}
                   className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs text-[var(--text-primary)]"
                 />
+                {settings.aiProvider === 'gemini' && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void updateSettings({ aiModelName: 'gemini-helium' })}
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
+                        settings.aiModelName.trim() === 'gemini-helium'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      gemini-helium
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void updateSettings({ aiModelName: 'gemini-3.5-flash-lite' })}
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
+                        settings.aiModelName.trim() === 'gemini-3.5-flash-lite'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      gemini-3.5-flash-lite (lighter)
+                    </button>
+                  </div>
+                )}
+                {settings.aiProvider === 'openrouter' && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void updateSettings({ aiModelName: 'openrouter/free' })}
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
+                        settings.aiModelName.trim() === 'openrouter/free'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      openrouter/free
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
+
+            {settings.aiProvider === 'gemini' && (
+              <div
+                className={`rounded-2xl border px-3.5 py-2.5 text-xs font-medium ${
+                  settings.aiApiKey.trim() || geminiStatus?.builtinAvailable
+                    ? 'border-[var(--accent)]/25 bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                    : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                }`}
+              >
+                {settings.aiApiKey.trim()
+                  ? 'Using optional manual Gemini API key (stored locally in this browser).'
+                  : geminiStatus?.builtinAvailable
+                    ? 'Connected via AI Studio built-in Gemini'
+                    : geminiStatus === null
+                      ? 'Checking AI Studio built-in Gemini status...'
+                      : 'AI Studio built-in Gemini key not detected. Enter an optional Gemini API key below or switch to OpenRouter / Local Demo.'}
+              </div>
+            )}
 
             {settings.aiProvider !== 'local_demo' && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                  API Key (stored strictly in this browser only)
+                  {settings.aiProvider === 'gemini'
+                    ? 'Optional Override API Key (leave blank to use AI Studio built-in Gemini)'
+                    : 'API Key (stored strictly in this browser only)'}
                 </label>
                 <div className="flex gap-2">
                   <input
                     type={showApiKey ? 'text' : 'password'}
                     value={settings.aiApiKey}
                     onChange={(e) => void updateSettings({ aiApiKey: e.target.value })}
-                    placeholder="Paste your key here..."
+                    placeholder={
+                      settings.aiProvider === 'gemini'
+                        ? 'Leave blank to use built-in Gemini...'
+                        : 'Paste your key here...'
+                    }
                     className="flex-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs text-[var(--text-primary)]"
                   />
                   <button
@@ -1142,7 +1225,9 @@ export function AboutMePage() {
                   </button>
                 </div>
                 <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  Never share screenshots or backups containing paid API keys. Keys are sent only directly to the provider you select.
+                  {settings.aiProvider === 'gemini'
+                    ? 'Optional backup only — never share screenshots or backups containing personal API keys.'
+                    : 'Never share screenshots or backups containing paid API keys. Keys are sent only directly to the provider you select.'}
                 </p>
               </div>
             )}

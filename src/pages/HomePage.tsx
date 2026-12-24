@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -5,12 +6,15 @@ import {
   Calendar,
   Flame,
   Folder,
+  Lock,
   Play,
   Plus,
   Sparkles,
   Target,
+  Trash2,
   TrendingUp,
 } from 'lucide-react';
+import type { ExamDeck } from '../types/models';
 import { useAppStore } from '../store/useAppStore';
 import {
   calcAveragePercent,
@@ -27,6 +31,8 @@ import { AvatarBadge } from '../components/common/AvatarBadge';
 import { ReadinessRing } from '../components/common/ReadinessRing';
 import { SoftPill, StatusBadge, SubjectBadge, TierBadge } from '../components/common/Badge';
 import { PWAInstallButton } from '../components/common/PWAInstallButton';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { isProtectedDeck } from '../utils/deletion';
 
 export function HomePage() {
   const settings = useAppStore((s) => s.settings);
@@ -41,9 +47,13 @@ export function HomePage() {
 
   const setActiveTab = useAppStore((s) => s.setActiveTab);
   const startExam = useAppStore((s) => s.startExam);
+  const deleteDeck = useAppStore((s) => s.deleteDeck);
   const resumeActiveSession = useAppStore((s) => s.resumeActiveSession);
   const rehearseMistakeBank = useAppStore((s) => s.rehearseMistakeBank);
   const openCreateWithFiles = useAppStore((s) => s.openCreateWithFiles);
+
+  const [deckToDelete, setDeckToDelete] = useState<ExamDeck | null>(null);
+  const [deletingDeck, setDeletingDeck] = useState(false);
 
   const sortedAttempts = sortAttemptsNewestFirst(attempts);
   const avgPercent = calcAveragePercent(sortedAttempts);
@@ -372,6 +382,7 @@ export function HomePage() {
           {recentDecks.map((deck) => {
             const passed =
               deck.bestScorePercent !== null && deck.bestScorePercent >= settings.passingGoalPercent;
+            const protectedBank = isProtectedDeck(deck);
             return (
               <div
                 key={deck.id}
@@ -384,6 +395,11 @@ export function HomePage() {
                     {deck.bestScorePercent !== null && (
                       <StatusBadge passed={passed} />
                     )}
+                    {protectedBank && (
+                      <SoftPill>
+                        <Lock className="h-3 w-3" /> Core Offline
+                      </SoftPill>
+                    )}
                   </div>
                   <h3 className="truncate text-sm font-bold text-[var(--text-primary)] sm:text-base">
                     {deck.title}
@@ -394,24 +410,37 @@ export function HomePage() {
                     {formatShortDate(deck.createdAt)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const qs = questions.filter((q) => deck.questionIds.includes(q.id));
-                    await startExam({
-                      deck,
-                      questions: qs,
-                      mode: 'Drill',
-                      itemCount: qs.length,
-                      timerEnabled: settings.defaultTimerOn,
-                      isRetake: deck.attemptsCount > 0,
-                    });
-                  }}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--accent-on)] transition-colors"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  {deck.attemptsCount > 0 ? 'Retake' : 'Start'}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const qs = questions.filter((q) => deck.questionIds.includes(q.id));
+                      await startExam({
+                        deck,
+                        questions: qs,
+                        mode: 'Drill',
+                        itemCount: qs.length,
+                        timerEnabled: settings.defaultTimerOn,
+                        isRetake: deck.attemptsCount > 0,
+                      });
+                    }}
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--accent-on)] transition-colors"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {deck.attemptsCount > 0 ? 'Retake' : 'Start'}
+                  </button>
+                  {!protectedBank && (
+                    <button
+                      type="button"
+                      onClick={() => setDeckToDelete(deck)}
+                      aria-label={`Delete ${deck.title}`}
+                      title="Delete saved exam"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -437,6 +466,27 @@ export function HomePage() {
           Memory Hook: {dailyConcept.hook}
         </p>
       </section>
+
+      <ConfirmDialog
+        open={Boolean(deckToDelete)}
+        title="Delete saved exam?"
+        description={
+          deckToDelete
+            ? `"${deckToDelete.title}" will be permanently removed from this device.`
+            : ''
+        }
+        note="Your completed score history stays safe. If this exam is paused in Continue Where You Left Off, that session will be cleared."
+        confirmLabel="Delete Exam"
+        busy={deletingDeck}
+        onCancel={() => setDeckToDelete(null)}
+        onConfirm={async () => {
+          if (!deckToDelete) return;
+          setDeletingDeck(true);
+          const ok = await deleteDeck(deckToDelete.id);
+          setDeletingDeck(false);
+          if (ok) setDeckToDelete(null);
+        }}
+      />
     </div>
   );
 }

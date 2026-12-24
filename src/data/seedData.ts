@@ -28,8 +28,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   reminderEnabled: false,
   reminderTime: '20:00',
   activeCircleCode: 'LPT-BARKADA',
-  aiProvider: 'local_demo',
-  aiModelName: 'gemini-2.5-flash',
+  aiProvider: 'gemini',
+  aiModelName: 'gemini-helium',
   aiApiKey: '',
 };
 

@@ -10,6 +10,7 @@ import type {
   StudyHubItem,
   UserSettings,
 } from '../types/models';
+import { normalizeDeletedIds, type DeletedIdsRegistry } from '../utils/deletion';
 
 export interface KvRecord {
   key: string;
@@ -48,6 +49,7 @@ export const KV_KEYS = {
   ACTIVE_SESSION: 'active_session',
   SEEDED: 'db_seeded_v1',
   STREAK: 'study_streak',
+  DELETED_IDS: 'deleted_ids_v1',
 } as const;
 
 export async function readKv<T>(key: string): Promise<T | null> {
@@ -82,4 +84,13 @@ export async function readStreakFromDb(): Promise<{ streakDays: number; lastStud
 
 export async function writeStreakToDb(streak: { streakDays: number; lastStudyDate: string | null }): Promise<void> {
   return writeKv(KV_KEYS.STREAK, streak);
+}
+
+export async function readDeletedIdsFromDb(): Promise<DeletedIdsRegistry> {
+  const raw = await readKv<unknown>(KV_KEYS.DELETED_IDS);
+  return normalizeDeletedIds(raw);
+}
+
+export async function writeDeletedIdsToDb(deletedIds: DeletedIdsRegistry): Promise<void> {
+  return writeKv(KV_KEYS.DELETED_IDS, normalizeDeletedIds(deletedIds));
 }

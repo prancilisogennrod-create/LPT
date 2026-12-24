@@ -211,6 +211,12 @@ export interface BackupPayload {
   studyHubItems: StudyHubItem[];
   streakDays: number;
   lastStudyDate: string | null;
+  deletedIds?: {
+    studyHubIds: string[];
+    fileIds: string[];
+    folderIds: string[];
+    deckIds: string[];
+  };
 }
 
 export interface LetPackFile {

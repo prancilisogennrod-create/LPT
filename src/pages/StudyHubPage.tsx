@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import {
   BookOpen,
+  CheckSquare,
   Download,
   FileText,
   Flag,
   Play,
   Search,
   Share2,
+  Trash2,
   Upload,
   Users,
   X,
@@ -23,6 +25,7 @@ import { formatShortDate, sortByNewest } from '../utils/dates';
 import { AvatarBadge } from '../components/common/AvatarBadge';
 import { SoftPill, SubjectBadge, TierBadge } from '../components/common/Badge';
 import { EmptyState } from '../components/common/EmptyState';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
 
 export function StudyHubPage() {
   const settings = useAppStore((s) => s.settings);
@@ -32,6 +35,8 @@ export function StudyHubPage() {
   const questions = useAppStore((s) => s.questions);
 
   const addStudyHubItem = useAppStore((s) => s.addStudyHubItem);
+  const deleteStudyHubItem = useAppStore((s) => s.deleteStudyHubItem);
+  const deleteStudyHubItems = useAppStore((s) => s.deleteStudyHubItems);
   const flagStudyHubItem = useAppStore((s) => s.flagStudyHubItem);
   const saveHubFileToLibrary = useAppStore((s) => s.saveHubFileToLibrary);
   const saveHubDeckLocally = useAppStore((s) => s.saveHubDeckLocally);
@@ -44,6 +49,11 @@ export function StudyHubPage() {
   const [typeFilter, setTypeFilter] = useState<'all' | 'source_file' | 'exam_deck'>('all');
   const [subjectFilter, setSubjectFilter] = useState<'All' | SubjectScope>('All');
   const [tierFilter, setTierFilter] = useState<'All' | DifficultyTier>('All');
+
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [deleteDialog, setDeleteDialog] = useState<{ ids: string[]; label: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [showShareModal, setShowShareModal] = useState(false);
   const [shareSourceType, setShareSourceType] = useState<'file' | 'deck'>('file');
@@ -193,26 +203,47 @@ export function StudyHubPage() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setSelectedShareId(shareSourceType === 'file' ? files[0]?.id ?? '' : decks[0]?.id ?? '');
               setShowShareModal(true);
             }}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)] sm:px-4"
           >
-            <Share2 className="h-3.5 w-3.5" />
-            Share File / Exam
+            <Share2 className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Share</span>
+            <span className="hidden sm:inline">Share File / Exam</span>
           </button>
           <button
             type="button"
             onClick={() => packInputRef.current?.click()}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] sm:px-4"
           >
-            <Upload className="h-3.5 w-3.5" />
-            Import Friend's Pack
+            <Upload className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">Import Pack</span>
+            <span className="hidden sm:inline">Import Friend's Pack</span>
           </button>
+          {studyHubItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectMode((v) => {
+                  if (v) setSelectedIds([]);
+                  return !v;
+                });
+              }}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                selectMode
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              <CheckSquare className="h-3.5 w-3.5" />
+              {selectMode ? 'Done' : 'Select'}
+            </button>
+          )}
           <input
             ref={packInputRef}
             type="file"
@@ -293,138 +324,212 @@ export function StudyHubPage() {
         </div>
       </section>
 
+      {/* Multi-select bulk action bar */}
+      {selectMode && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-2.5">
+          <span className="text-xs font-semibold text-[var(--accent-text)]">
+            {selectedIds.length} pack{selectedIds.length === 1 ? '' : 's'} selected
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedIds(
+                  selectedIds.length === filtered.length ? [] : filtered.map((i) => i.id)
+                )
+              }
+              className="text-xs font-semibold text-[var(--text-secondary)] hover:underline"
+            >
+              {selectedIds.length === filtered.length && filtered.length > 0
+                ? 'Clear All'
+                : 'Select Visible'}
+            </button>
+            <button
+              type="button"
+              disabled={selectedIds.length === 0}
+              onClick={() =>
+                setDeleteDialog({
+                  ids: selectedIds,
+                  label: `${selectedIds.length} selected Study Hub pack${selectedIds.length === 1 ? '' : 's'}`,
+                })
+              }
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Selected ({selectedIds.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Deduplicated Study Hub Feed */}
       {filtered.length === 0 ? (
         <EmptyState
           icon={<Users className="h-6 w-6" />}
           title="No reviewer packs found"
-          description="Try clearing filters or import a friend's .letpack.json file from Messenger or Google Drive."
+          description="Try clearing filters, import a friend's .letpack.json file, or restore sample packs in Settings -> Data Backup."
         />
       ) : (
         <section className="space-y-3.5">
-          {filtered.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <AvatarBadge avatarId={item.uploaderAvatar} size="sm" />
-                  <div>
-                    <p className="text-xs font-bold text-[var(--text-primary)]">{item.uploaderName}</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      {formatShortDate(item.createdAt)} ·{' '}
-                      {item.groupScope === 'private_circle' && item.circleCode
-                        ? `Circle: ${item.circleCode}`
-                        : 'Global Pack'}
-                    </p>
+          {filtered.map((item) => {
+            const isSelected = selectedIds.includes(item.id);
+            return (
+              <article
+                key={item.id}
+                className={`rounded-3xl border bg-[var(--surface)] p-4 shadow-xs sm:p-5 ${
+                  selectMode && isSelected
+                    ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/30'
+                    : 'border-[var(--border-hairline)]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    {selectMode && (
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        aria-label={`Select ${item.title}`}
+                        onChange={() =>
+                          setSelectedIds((prev) =>
+                            prev.includes(item.id)
+                              ? prev.filter((id) => id !== item.id)
+                              : [...prev, item.id]
+                          )
+                        }
+                        className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                      />
+                    )}
+                    <AvatarBadge avatarId={item.uploaderAvatar} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-[var(--text-primary)]">
+                        {item.uploaderName}
+                      </p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">
+                        {formatShortDate(item.createdAt)} ·{' '}
+                        {item.groupScope === 'private_circle' && item.circleCode
+                          ? `Circle: ${item.circleCode}`
+                          : 'Global Pack'}
+                      </p>
+                    </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void flagStudyHubItem(item.id)}
+                    disabled={item.reportedByMe}
+                    className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                      item.reportedByMe
+                        ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]'
+                    }`}
+                    title="Flag suspected wrong answer key locally"
+                  >
+                    <Flag className="h-3 w-3 shrink-0" />
+                    {item.reportedByMe ? 'Flagged' : 'Needs Check'}
+                    {item.flaggedCount > 0 ? ` (${item.flaggedCount})` : ''}
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void flagStudyHubItem(item.id)}
-                  disabled={item.reportedByMe}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                    item.reportedByMe
-                      ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]'
-                  }`}
-                  title="Flag suspected wrong answer key locally"
-                >
-                  <Flag className="h-3 w-3" />
-                  {item.reportedByMe ? 'Flagged' : 'Needs Check'}
-                  {item.flaggedCount > 0 ? ` (${item.flaggedCount})` : ''}
-                </button>
-              </div>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <SoftPill className="font-semibold">
+                    {item.itemType === 'source_file' ? (
+                      <>
+                        <FileText className="h-3 w-3" /> Source File
+                      </>
+                    ) : (
+                      <>
+                        <BookOpen className="h-3 w-3" /> Ready Exam
+                      </>
+                    )}
+                  </SoftPill>
+                  <SubjectBadge subject={item.subject} />
+                  {item.tier && <TierBadge tier={item.tier} />}
+                  <SoftPill>{item.language}</SoftPill>
+                </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <SoftPill className="font-semibold">
+                <h2 className="font-display-serif mt-2.5 text-lg font-bold text-[var(--text-primary)]">
+                  {item.title}
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.description}
+                </p>
+
+                <p className="tabular-nums mt-2.5 text-xs text-[var(--text-muted)]">
+                  {item.itemType === 'source_file'
+                    ? `${item.pageOrItemCount} page${item.pageOrItemCount === 1 ? '' : 's'} est.`
+                    : `${item.pageOrItemCount} items`}
+                  {item.groupAttemptCount > 0 ? ` · ${item.groupAttemptCount} group runs` : ''}
+                  {item.groupAvgPercent !== undefined ? ` · Avg ${item.groupAvgPercent}%` : ''}
+                </p>
+
+                <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--border-hairline)] pt-3 sm:gap-2">
                   {item.itemType === 'source_file' ? (
                     <>
-                      <FileText className="h-3 w-3" /> Source File
+                      <button
+                        type="button"
+                        onClick={() => void saveHubFileToLibrary(item)}
+                        className="inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] sm:gap-1.5 sm:px-3.5"
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate sm:hidden">Save</span>
+                        <span className="hidden truncate sm:inline">Save to Library</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const saved = await saveHubFileToLibrary(item);
+                          if (saved) openCreateWithFiles([saved.id]);
+                        }}
+                        className="inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-2.5 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)] sm:gap-1.5 sm:px-3.5"
+                      >
+                        <span className="truncate">Make Exam</span>
+                      </button>
                     </>
                   ) : (
                     <>
-                      <BookOpen className="h-3 w-3" /> Ready Exam
+                      <button
+                        type="button"
+                        onClick={() => void saveHubDeckLocally(item)}
+                        className="inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] sm:gap-1.5 sm:px-3.5"
+                      >
+                        <Download className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate sm:hidden">Save</span>
+                        <span className="hidden truncate sm:inline">Save Offline</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleAnswerNow(item)}
+                        className="inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-2.5 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)] sm:gap-1.5 sm:px-3.5"
+                      >
+                        <Play className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">Answer Now</span>
+                      </button>
                     </>
                   )}
-                </SoftPill>
-                <SubjectBadge subject={item.subject} />
-                {item.tier && <TierBadge tier={item.tier} />}
-                <SoftPill>{item.language}</SoftPill>
-              </div>
-
-              <h2 className="font-display-serif mt-2.5 text-lg font-bold text-[var(--text-primary)]">
-                {item.title}
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {item.description}
-              </p>
-
-              <p className="tabular-nums mt-2.5 text-xs text-[var(--text-muted)]">
-                {item.itemType === 'source_file'
-                  ? `${item.pageOrItemCount} page${item.pageOrItemCount === 1 ? '' : 's'} est.`
-                  : `${item.pageOrItemCount} items`}
-                {item.groupAttemptCount > 0 ? ` · ${item.groupAttemptCount} group runs` : ''}
-                {item.groupAvgPercent !== undefined ? ` · Avg ${item.groupAvgPercent}%` : ''}
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-hairline)] pt-3">
-                {item.itemType === 'source_file' ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => void saveHubFileToLibrary(item)}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Save to Library
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const saved = await saveHubFileToLibrary(item);
-                        if (saved) openCreateWithFiles([saved.id]);
-                      }}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)]"
-                    >
-                      Make Exam
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => void saveHubDeckLocally(item)}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Save Offline
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleAnswerNow(item)}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)]"
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      Answer Now
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await shareOrDownloadLetPack(item);
-                  }}
-                  aria-label="Export pack"
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3 text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </article>
-          ))}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await shareOrDownloadLetPack(item);
+                    }}
+                    aria-label="Export pack"
+                    title="Export .letpack.json"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteDialog({ ids: [item.id], label: item.title })}
+                    aria-label={`Delete ${item.title}`}
+                    title="Remove from Study Hub"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </section>
       )}
 
@@ -527,6 +632,41 @@ export function StudyHubPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteDialog)}
+        title={
+          deleteDialog && deleteDialog.ids.length > 1
+            ? `Remove ${deleteDialog.ids.length} Study Hub packs?`
+            : 'Remove from Study Hub?'
+        }
+        description={
+          deleteDialog
+            ? deleteDialog.ids.length > 1
+              ? `These ${deleteDialog.ids.length} packs will be permanently removed from your Study Hub feed and will not return when you reload.`
+              : `"${deleteDialog.label}" will be permanently removed from your Study Hub feed and will not come back on reload.`
+            : ''
+        }
+        note="Any independent offline copy you already saved to My Reviewer Library or Practice will stay safe. You can restore starter sample packs anytime in Settings -> Data Backup."
+        confirmLabel={deleteDialog && deleteDialog.ids.length > 1 ? 'Delete Selected' : 'Remove Pack'}
+        busy={deleting}
+        onCancel={() => setDeleteDialog(null)}
+        onConfirm={async () => {
+          if (!deleteDialog) return;
+          setDeleting(true);
+          const ok =
+            deleteDialog.ids.length === 1
+              ? await deleteStudyHubItem(deleteDialog.ids[0])
+              : await deleteStudyHubItems(deleteDialog.ids);
+          setDeleting(false);
+          if (ok) {
+            const removed = new Set(deleteDialog.ids);
+            setSelectedIds((prev) => prev.filter((id) => !removed.has(id)));
+            if (deleteDialog.ids.length > 1) setSelectMode(false);
+            setDeleteDialog(null);
+          }
+        }}
+      />
     </div>
   );
 }

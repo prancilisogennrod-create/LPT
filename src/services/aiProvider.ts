@@ -10,6 +10,21 @@ import { buildStrictLanguageDirective } from '../utils/language';
 import { parseAndValidateQuestionsJson } from '../utils/validation';
 import { makeId } from '../utils/dedupe';
 import { loadPracticeBankQuestions } from '../data/practice';
+import {
+  DEFAULT_GEMINI_MODEL,
+  DEFAULT_OPENROUTER_MODEL,
+  formatReadableAiError,
+  PROVIDER_DEFAULT_MODELS,
+  resolveProviderModel,
+} from '../utils/geminiProxy';
+
+export { PROVIDER_DEFAULT_MODELS };
+
+export interface GeminiServerStatus {
+  builtinAvailable: boolean;
+  source: 'builtin' | 'none';
+  defaultModel: string;
+}
 
 export interface GenerationRequest {
   sourceText: string;
@@ -36,6 +51,7 @@ export interface GenerationResult {
 }
 
 const CHUNK_SIZE = 10;
+const MAX_BATCH_ATTEMPTS = 3; // 1 initial + 2 automatic retries
 
 export function getTierDirective(tier: DifficultyTier): string {
   switch (tier) {
@@ -77,80 +93,148 @@ export function buildSystemPrompt(
   ].join('\n');
 }
 
-function stripDataUrlPrefix(dataUrl: string): { mimeType: string; base64: string } {
-  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (match) {
-    return { mimeType: match[1], base64: match[2] };
+export async function fetchGeminiServerStatus(): Promise<GeminiServerStatus> {
+  try {
+    const res = await fetch('/api/gemini/status');
+    if (!res.ok) {
+      return { builtinAvailable: false, source: 'none', defaultModel: DEFAULT_GEMINI_MODEL };
+    }
+    const data = (await res.json()) as Partial<GeminiServerStatus>;
+    return {
+      builtinAvailable: Boolean(data.builtinAvailable),
+      source: data.source === 'builtin' ? 'builtin' : 'none',
+      defaultModel: typeof data.defaultModel === 'string' ? data.defaultModel : DEFAULT_GEMINI_MODEL,
+    };
+  } catch {
+    return { builtinAvailable: false, source: 'none', defaultModel: DEFAULT_GEMINI_MODEL };
   }
-  return { mimeType: 'image/jpeg', base64: dataUrl };
 }
 
-async function callGemini(
-  apiKey: string,
+async function callGeminiViaServer(
   model: string,
+  apiKeyOverride: string,
   prompt: string,
   imageDataUrls: string[]
 ): Promise<string> {
-  const parts: Array<Record<string, unknown>> = [{ text: prompt }];
-  for (const imgUrl of imageDataUrls.slice(0, 4)) {
-    const { mimeType, base64 } = stripDataUrlPrefix(imgUrl);
-    parts.push({ inline_data: { mime_type: mimeType, data: base64 } });
-  }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model || 'gemini-2.5-flash'
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      generationConfig: {
-        temperature: 0.45,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 180) || res.statusText}`);
-  }
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  const safeModel = resolveProviderModel('gemini', model);
+  const trimmedKey = apiKeyOverride.trim();
+  const payload: Record<string, unknown> = {
+    model: safeModel,
+    prompt,
+    imageDataUrls: imageDataUrls.slice(0, 4),
   };
-  return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  if (trimmedKey) {
+    payload.apiKey = trimmedKey;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch('/api/gemini/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    throw new Error(
+      formatReadableAiError(undefined, err instanceof Error ? err.message : 'Failed to fetch', 'Google Gemini', safeModel)
+    );
+  }
+
+  const data = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+  if (!res.ok) {
+    throw new Error(
+      data.error || formatReadableAiError(res.status, res.statusText, 'Google Gemini', safeModel)
+    );
+  }
+  return data.text ?? '';
+}
+
+async function testGeminiViaServer(
+  model: string,
+  apiKeyOverride: string
+): Promise<{ ok: boolean; message: string }> {
+  const safeModel = resolveProviderModel('gemini', model);
+  const trimmedKey = apiKeyOverride.trim();
+  const payload: Record<string, unknown> = { model: safeModel };
+  if (trimmedKey) {
+    payload.apiKey = trimmedKey;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch('/api/gemini/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      message: formatReadableAiError(undefined, err instanceof Error ? err.message : 'Failed to fetch', 'Google Gemini', safeModel),
+    };
+  }
+
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
+  if (!res.ok || !data.ok) {
+    return {
+      ok: false,
+      message:
+        data.message ||
+        data.error ||
+        formatReadableAiError(res.status, res.statusText, 'Google Gemini', safeModel),
+    };
+  }
+  return {
+    ok: true,
+    message: data.message || `Connected via AI Studio built-in Gemini (${safeModel}). Ready for chunked generation.`,
+  };
 }
 
 async function callOpenAiCompatible(
   endpoint: string,
+  providerLabel: string,
   apiKey: string,
   model: string,
   prompt: string,
   imageDataUrls: string[],
   extraHeaders?: Record<string, string>
 ): Promise<string> {
+  const trimmedKey = apiKey.trim();
+  const trimmedModel = model.trim();
   const userContent: Array<Record<string, unknown>> = [{ type: 'text', text: prompt }];
   for (const imgUrl of imageDataUrls.slice(0, 4)) {
     userContent.push({ type: 'image_url', image_url: { url: imgUrl } });
   }
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      ...extraHeaders,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.45,
-      messages: [
-        { role: 'system', content: 'Return strict valid JSON with a top-level "questions" array only.' },
-        { role: 'user', content: userContent },
-      ],
-    }),
-  });
+
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${trimmedKey}`,
+        ...extraHeaders,
+      },
+      body: JSON.stringify({
+        model: trimmedModel,
+        temperature: 0.45,
+        messages: [
+          { role: 'system', content: 'Return strict valid JSON with a top-level "questions" array only.' },
+          { role: 'user', content: userContent },
+        ],
+      }),
+    });
+  } catch (err) {
+    throw new Error(
+      formatReadableAiError(undefined, err instanceof Error ? err.message : 'Failed to fetch', providerLabel, trimmedModel)
+    );
+  }
+
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    throw new Error(`AI API error (${res.status}): ${errText.slice(0, 180) || res.statusText}`);
+    throw new Error(
+      formatReadableAiError(res.status, errText || res.statusText, providerLabel, trimmedModel)
+    );
   }
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
@@ -165,14 +249,18 @@ async function callSelectedProvider(
   prompt: string,
   imageDataUrls: string[]
 ): Promise<string> {
+  const trimmedKey = apiKey.trim();
+  const safeModel = resolveProviderModel(provider, model);
+
   if (provider === 'gemini') {
-    return callGemini(apiKey, model || 'gemini-2.5-flash', prompt, imageDataUrls);
+    return callGeminiViaServer(safeModel, trimmedKey, prompt, imageDataUrls);
   }
   if (provider === 'openrouter') {
     return callOpenAiCompatible(
       'https://openrouter.ai/api/v1/chat/completions',
-      apiKey,
-      model || 'google/gemini-2.5-flash',
+      'OpenRouter',
+      trimmedKey,
+      safeModel || DEFAULT_OPENROUTER_MODEL,
       prompt,
       imageDataUrls,
       { 'HTTP-Referer': window.location.origin, 'X-Title': 'LET Mastery AI' }
@@ -181,8 +269,9 @@ async function callSelectedProvider(
   if (provider === 'openai') {
     return callOpenAiCompatible(
       'https://api.openai.com/v1/chat/completions',
-      apiKey,
-      model || 'gpt-4o-mini',
+      'OpenAI',
+      trimmedKey,
+      safeModel,
       prompt,
       imageDataUrls
     );
@@ -217,7 +306,6 @@ async function generateLocalDemoItems(req: GenerationRequest): Promise<Question[
     pool = [...profEd, ...genEd, ...eng, ...fil];
   }
 
-  // Prioritize items whose text overlaps with uploaded reviewer keywords
   const keywords = (req.sourceText || '')
     .toLowerCase()
     .match(/[a-z]{5,}/g)
@@ -256,7 +344,8 @@ async function generateLocalDemoItems(req: GenerationRequest): Promise<Question[
 export async function generateChunkedExam(req: GenerationRequest): Promise<GenerationResult> {
   const warnings: string[] = [];
   const canCallLive =
-    req.settings.aiProvider !== 'local_demo' && req.settings.aiApiKey.trim().length > 8;
+    req.settings.aiProvider === 'gemini' ||
+    (req.settings.aiProvider !== 'local_demo' && req.settings.aiApiKey.trim().length > 8);
 
   if (!canCallLive) {
     const totalBatches = Math.max(1, Math.ceil(req.itemCount / CHUNK_SIZE));
@@ -265,7 +354,7 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
       totalBatches,
       generatedCount: 0,
       targetCount: req.itemCount,
-      statusMessage: 'Running Local Demo Mode (no API key configured)…',
+      statusMessage: 'Running Local Demo Mode (offline verified bank)…',
     });
     await new Promise((r) => setTimeout(r, 320));
     const questions = await generateLocalDemoItems(req);
@@ -279,7 +368,7 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
     return {
       questions,
       warnings: [
-        'Generated in Local Demo Mode using verified offline competencies. Add your Gemini, OpenRouter, or OpenAI key in Settings—or use Paste / Import Exam—for live custom generation.',
+        'Generated in Local Demo Mode using verified offline competencies. Switch to Google Gemini in Settings—or use Paste / Import Exam—for live custom generation.',
       ],
       usedDemoFallback: true,
     };
@@ -296,6 +385,7 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
   const collected: Question[] = [];
   const seenStems: string[] = [];
   const sourceExcerpt = req.sourceText.slice(0, 12000);
+  const safeModel = resolveProviderModel(req.settings.aiProvider, req.settings.aiModelName);
 
   for (let i = 0; i < batchSizes.length; i++) {
     const count = batchSizes[i];
@@ -307,7 +397,7 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
     let success = false;
     let lastError = '';
 
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= MAX_BATCH_ATTEMPTS; attempt++) {
       req.onProgress?.({
         currentBatch: i + 1,
         totalBatches: batchSizes.length,
@@ -315,14 +405,14 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
         targetCount: req.itemCount,
         statusMessage:
           attempt === 1
-            ? `Generating Batch ${i + 1} of ${batchSizes.length} • ${collected.length}/${req.itemCount} items...`
-            : `Retrying Batch ${i + 1} of ${batchSizes.length} (attempt ${attempt}/2)...`,
+            ? `Batch ${i + 1} of ${batchSizes.length} • ${collected.length}/${req.itemCount} items...`
+            : `Retrying Batch ${i + 1} of ${batchSizes.length} (retry ${attempt - 1}/2)...`,
       });
       try {
         const raw = await callSelectedProvider(
           req.settings.aiProvider,
           req.settings.aiApiKey.trim(),
-          req.settings.aiModelName.trim(),
+          safeModel,
           prompt,
           req.imageDataUrls
         );
@@ -339,13 +429,16 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
         break;
       } catch (err) {
         lastError = err instanceof Error ? err.message : 'Unexpected provider error.';
+        if (attempt < MAX_BATCH_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, attempt * 600));
+        }
       }
     }
 
     if (!success) {
-      warnings.push(`Batch ${i + 1} failed after 2 tries: ${lastError}`);
+      warnings.push(`Batch ${i + 1} failed after 2 retries: ${lastError}`);
       if (collected.length === 0) {
-        throw new Error(`AI generation failed: ${lastError}`);
+        throw new Error(lastError);
       }
     }
   }
@@ -366,25 +459,45 @@ export async function generateChunkedExam(req: GenerationRequest): Promise<Gener
 }
 
 export async function testAiConnection(settings: UserSettings): Promise<{ ok: boolean; message: string }> {
+  const safeModel = resolveProviderModel(settings.aiProvider, settings.aiModelName);
+  const trimmedKey = settings.aiApiKey.trim();
+
   if (settings.aiProvider === 'local_demo') {
     return { ok: true, message: 'Local Demo mode is ready and requires no API key or internet connection.' };
   }
-  if (!settings.aiApiKey.trim()) {
-    return { ok: false, message: 'Please enter your local-only API key first.' };
+  if (settings.aiProvider === 'gemini') {
+    try {
+      return await testGeminiViaServer(safeModel, trimmedKey);
+    } catch (err) {
+      return {
+        ok: false,
+        message: formatReadableAiError(undefined, err instanceof Error ? err.message : 'Connection failed.', 'Google Gemini', safeModel),
+      };
+    }
+  }
+  if (!trimmedKey) {
+    const label = settings.aiProvider === 'openrouter' ? 'OpenRouter' : 'OpenAI';
+    return { ok: false, message: `Missing or invalid API key for ${label}. Paste your key above first.` };
   }
   try {
     const raw = await callSelectedProvider(
       settings.aiProvider,
-      settings.aiApiKey.trim(),
-      settings.aiModelName.trim(),
+      trimmedKey,
+      safeModel,
       'Reply strictly with JSON: {"status":"ok"}',
       []
     );
     if (raw) {
-      return { ok: true, message: `Connected to ${settings.aiProvider} (${settings.aiModelName}). Ready for chunked generation.` };
+      return {
+        ok: true,
+        message: `Connected to ${settings.aiProvider === 'openrouter' ? 'OpenRouter' : 'OpenAI'} (${safeModel}). Ready for chunked generation.`,
+      };
     }
-    return { ok: false, message: 'Received an empty response. Double-check the model name.' };
+    return { ok: false, message: `Received an empty response from ${settings.aiProvider}. Double-check the model name.` };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Connection failed.' };
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : 'Connection failed.',
+    };
   }
 }

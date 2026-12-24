@@ -4,8 +4,10 @@ import {
   CheckCircle2,
   Clock,
   FileJson,
+  Lock,
   Play,
   RefreshCw,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -14,6 +16,9 @@ import { useAppStore } from '../store/useAppStore';
 import { PRACTICE_BANKS, parsePracticeJsonPack } from '../data/practice';
 import { SoftPill, StatusBadge, SubjectBadge, TierBadge } from '../components/common/Badge';
 import { EmptyState } from '../components/common/EmptyState';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
+import { isProtectedDeck } from '../utils/deletion';
+import { formatShortDate } from '../utils/dates';
 
 type SubjectFilter = 'All' | 'GenEd' | 'ProfEd' | 'Filipino Major' | 'English Major';
 type TierFilter = 'All' | DifficultyTier;
@@ -23,6 +28,7 @@ export function PracticePage() {
   const questions = useAppStore((s) => s.questions);
   const settings = useAppStore((s) => s.settings);
   const startExam = useAppStore((s) => s.startExam);
+  const deleteDeck = useAppStore((s) => s.deleteDeck);
   const appendQuestionsToPracticeDeck = useAppStore((s) => s.appendQuestionsToPracticeDeck);
   const setBanner = useAppStore((s) => s.setBanner);
 
@@ -33,11 +39,16 @@ export function PracticePage() {
   const [launchMode, setLaunchMode] = useState<ExamMode>('Drill');
   const [launchTimer, setLaunchTimer] = useState(settings.defaultTimerOn);
   const [launchCount, setLaunchCount] = useState<number>(10);
+  const [deckToDelete, setDeckToDelete] = useState<ExamDeck | null>(null);
+  const [deletingDeck, setDeletingDeck] = useState(false);
 
   const importInputRef = useRef<HTMLInputElement>(null);
   const [importTargetDeckId, setImportTargetDeckId] = useState<string>('practice-gened');
 
-  const builtInDecks = decks.filter((d) => d.source === 'practice_builtin');
+  const builtInDecks = decks.filter((d) => isProtectedDeck(d));
+  const savedUserDecks = [...decks]
+    .filter((d) => !isProtectedDeck(d))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const filteredDecks = builtInDecks.filter((deck) => {
     if (subjectFilter === 'GenEd' && deck.subject !== 'GenEd') return false;
@@ -217,6 +228,9 @@ export function PracticePage() {
                     />
                     <TierBadge tier={deck.tier} />
                     <SoftPill>{deck.language}</SoftPill>
+                    <SoftPill>
+                      <Lock className="h-3 w-3" /> Core Offline
+                    </SoftPill>
                     {deck.bestScorePercent !== null && <StatusBadge passed={passed} />}
                   </div>
 
@@ -269,6 +283,76 @@ export function PracticePage() {
               </article>
             );
           })}
+        </section>
+      )}
+
+      {/* Saved, AI-Generated & Imported Exams (Removable) */}
+      {savedUserDecks.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                Saved, AI-Generated & Imported Exams
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Decks you created, imported, or saved from Study Hub can be deleted here without touching past score history.
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2.5">
+            {savedUserDecks.map((deck) => {
+              const passed =
+                deck.bestScorePercent !== null && deck.bestScorePercent >= settings.passingGoalPercent;
+              const sourceLabel =
+                deck.source === 'ai_generated'
+                  ? 'AI Generated'
+                  : deck.source === 'study_hub'
+                    ? 'Study Hub Copy'
+                    : 'Imported';
+              return (
+                <article
+                  key={deck.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface)] p-4 shadow-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                      <SubjectBadge subject={deck.subject} />
+                      <TierBadge tier={deck.tier} />
+                      <SoftPill>{sourceLabel}</SoftPill>
+                      {deck.bestScorePercent !== null && <StatusBadge passed={passed} />}
+                    </div>
+                    <h3 className="truncate text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                      {deck.title}
+                    </h3>
+                    <p className="tabular-nums mt-0.5 text-xs text-[var(--text-muted)]">
+                      {deck.itemCount} items ·{' '}
+                      {deck.bestScorePercent !== null ? `Best ${deck.bestScorePercent}%` : 'No attempts'} ·{' '}
+                      {formatShortDate(deck.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openLaunchSheet(deck, deck.attemptsCount > 0)}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)]"
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      {deck.attemptsCount > 0 ? 'Retake' : 'Start'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeckToDelete(deck)}
+                      aria-label={`Delete ${deck.title}`}
+                      title="Delete saved exam"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
       )}
 
@@ -435,6 +519,27 @@ export function PracticePage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deckToDelete)}
+        title="Delete saved exam?"
+        description={
+          deckToDelete
+            ? `"${deckToDelete.title}" will be permanently removed from this device.`
+            : ''
+        }
+        note="Your completed score history stays safe. If this exam is paused in Continue Where You Left Off, that session will be cleared."
+        confirmLabel="Delete Exam"
+        busy={deletingDeck}
+        onCancel={() => setDeckToDelete(null)}
+        onConfirm={async () => {
+          if (!deckToDelete) return;
+          setDeletingDeck(true);
+          const ok = await deleteDeck(deckToDelete.id);
+          setDeletingDeck(false);
+          if (ok) setDeckToDelete(null);
+        }}
+      />
     </div>
   );
 }

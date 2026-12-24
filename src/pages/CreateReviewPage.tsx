@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
+  CheckSquare,
   ClipboardCopy,
   Clock,
   Download,
@@ -33,11 +34,16 @@ import { detectLanguage, resolveExamLanguage } from '../utils/language';
 import { formatBytes, formatShortDate, formatTimer } from '../utils/dates';
 import { makeId } from '../utils/dedupe';
 import { parseUploadedFile, stripEmbeddedAnswerKeys } from '../services/fileParser';
-import { generateChunkedExam } from '../services/aiProvider';
+import {
+  fetchGeminiServerStatus,
+  generateChunkedExam,
+  type GeminiServerStatus,
+} from '../services/aiProvider';
 import { buildCopyableAiPromptTemplate, importExamFromPasteOrFile } from '../services/examImportService';
 import { downloadStoredFile } from '../storage/backup';
 import { SoftPill, SubjectBadge, TierBadge } from '../components/common/Badge';
 import { EmptyState } from '../components/common/EmptyState';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
 
 export function CreateReviewPage() {
   const settings = useAppStore((s) => s.settings);
@@ -48,6 +54,7 @@ export function CreateReviewPage() {
   const saveFile = useAppStore((s) => s.saveFile);
   const updateFile = useAppStore((s) => s.updateFile);
   const deleteFile = useAppStore((s) => s.deleteFile);
+  const deleteFiles = useAppStore((s) => s.deleteFiles);
   const createFolder = useAppStore((s) => s.createFolder);
   const togglePinFolder = useAppStore((s) => s.togglePinFolder);
   const deleteFolder = useAppStore((s) => s.deleteFolder);
@@ -98,11 +105,29 @@ export function CreateReviewPage() {
   const [editingFile, setEditingFile] = useState<StoredFile | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [moveFolderDraft, setMoveFolderDraft] = useState('');
-  const [deleteConfirm, setDeleteConfirm] = useState<{ type: 'file' | 'folder'; id: string; label: string } | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<
+    | { type: 'file'; id: string; label: string }
+    | { type: 'files'; ids: string[]; label: string }
+    | { type: 'folder'; id: string; label: string; fileCount: number }
+    | null
+  >(null);
+  const [librarySelectMode, setLibrarySelectMode] = useState(false);
   const [librarySelectedIds, setLibrarySelectedIds] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
+  const [geminiStatus, setGeminiStatus] = useState<GeminiServerStatus | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchGeminiServerStatus().then((status) => {
+      if (active) setGeminiStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (preloadedIds.length > 0) {
@@ -111,6 +136,19 @@ export function CreateReviewPage() {
       clearPreloadedFiles();
     }
   }, [preloadedIds, clearPreloadedFiles]);
+
+  // Keep draft selection arrays free of dangling IDs after deletions.
+  useEffect(() => {
+    const validIds = new Set(files.map((f) => f.id));
+    setSelectedFileIds((prev) => {
+      const next = prev.filter((id) => validIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+    setLibrarySelectedIds((prev) => {
+      const next = prev.filter((id) => validIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [files]);
 
   const selectedFiles = files.filter((f) => selectedFileIds.includes(f.id));
   const combinedRawText = [
@@ -354,7 +392,29 @@ export function CreateReviewPage() {
       {/* ==================== NEW AI EXAM ==================== */}
       {subTab === 'new' && (
         <div className="space-y-4">
-          {/* Non-blocking API Setup Helper Banner */}
+          {/* Non-blocking API Setup Helper / Connected Status Banner */}
+          {settings.aiProvider === 'gemini' && (settings.aiApiKey.trim() || geminiStatus?.builtinAvailable) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-[var(--accent-text)]">
+                  {settings.aiApiKey.trim()
+                    ? 'Connected via custom Gemini API key'
+                    : 'Connected via AI Studio built-in Gemini'}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Model: <span className="font-mono">{settings.aiModelName.trim() || 'gemini-helium'}</span> · Ready for file and image-to-exam generation in safe 10-item batches.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('about')}
+                className="shrink-0 rounded-full border border-[var(--accent)]/40 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-text)]"
+              >
+                AI Settings
+              </button>
+            </div>
+          )}
+
           {settings.aiProvider === 'local_demo' && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-4">
               <div className="min-w-0 flex-1">
@@ -362,7 +422,7 @@ export function CreateReviewPage() {
                   Local Demo Mode Active (Zero Key Required)
                 </p>
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Test the full workflow immediately offline, add a Gemini/OpenRouter/OpenAI key in Settings, or use Paste / Import Exam.
+                  Test the full workflow immediately offline, switch to Google Gemini in Settings (ready to use), or use Paste / Import Exam.
                 </p>
               </div>
               <button
@@ -780,14 +840,35 @@ export function CreateReviewPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[var(--text-primary)]">Saved Folders</h2>
-            <button
-              type="button"
-              onClick={() => setShowNewFolder(true)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-text)]"
-            >
-              <FolderPlus className="h-3.5 w-3.5" />
-              New Folder
-            </button>
+            <div className="flex items-center gap-2">
+              {files.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLibrarySelectMode((v) => {
+                      if (v) setLibrarySelectedIds([]);
+                      return !v;
+                    });
+                  }}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    librarySelectMode
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]'
+                  }`}
+                >
+                  <CheckSquare className="h-3.5 w-3.5" />
+                  {librarySelectMode ? 'Done' : 'Select'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowNewFolder(true)}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-text)]"
+              >
+                <FolderPlus className="h-3.5 w-3.5" />
+                New Folder
+              </button>
+            </div>
           </div>
 
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
@@ -822,41 +903,84 @@ export function CreateReviewPage() {
                     type="button"
                     onClick={() => void togglePinFolder(folder.id)}
                     title="Pin folder to Home"
+                    aria-label={`Pin ${folder.name}`}
                     className="rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]"
                   >
                     <Bookmark
                       className={`h-3.5 w-3.5 ${folder.isPinned ? 'fill-[var(--accent)] text-[var(--accent)]' : ''}`}
                     />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeleteConfirm({
+                        type: 'folder',
+                        id: folder.id,
+                        label: folder.name,
+                        fileCount: count,
+                      })
+                    }
+                    title={`Delete folder ${folder.name}`}
+                    aria-label={`Delete folder ${folder.name}`}
+                    className="rounded-full p-1 text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               );
             })}
           </div>
 
-          {librarySelectedIds.length > 0 && (
+          {(librarySelectMode || librarySelectedIds.length > 0) && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-2.5">
               <span className="text-xs font-semibold text-[var(--accent-text)]">
-                {librarySelectedIds.length} file(s) selected
+                {librarySelectedIds.length} file{librarySelectedIds.length === 1 ? '' : 's'} selected
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setLibrarySelectedIds([])}
-                  className="text-xs font-medium text-[var(--text-secondary)]"
+                  onClick={() =>
+                    setLibrarySelectedIds(
+                      librarySelectedIds.length === visibleLibraryFiles.length
+                        ? []
+                        : visibleLibraryFiles.map((f) => f.id)
+                    )
+                  }
+                  className="text-xs font-semibold text-[var(--text-secondary)] hover:underline"
                 >
-                  Clear
+                  {librarySelectedIds.length === visibleLibraryFiles.length &&
+                  visibleLibraryFiles.length > 0
+                    ? 'Clear'
+                    : 'Select Visible'}
                 </button>
                 <button
                   type="button"
+                  disabled={librarySelectedIds.length === 0}
                   onClick={() => {
                     setSelectedFileIds(librarySelectedIds);
                     setLibrarySelectedIds([]);
+                    setLibrarySelectMode(false);
                     setSubTab('new');
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-on)]"
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-on)] disabled:opacity-50"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   Combine in Create Review
+                </button>
+                <button
+                  type="button"
+                  disabled={librarySelectedIds.length === 0}
+                  onClick={() =>
+                    setDeleteConfirm({
+                      type: 'files',
+                      ids: librarySelectedIds,
+                      label: `${librarySelectedIds.length} selected file${librarySelectedIds.length === 1 ? '' : 's'}`,
+                    })
+                  }
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete ({librarySelectedIds.length})
                 </button>
               </div>
             </div>
@@ -971,9 +1095,11 @@ export function CreateReviewPage() {
                         onClick={() =>
                           setDeleteConfirm({ type: 'file', id: file.id, label: file.name })
                         }
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                        aria-label={`Delete ${file.name}`}
+                        title="Delete saved file"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </article>
@@ -982,16 +1108,24 @@ export function CreateReviewPage() {
             </div>
           )}
 
-          {activeFolderId !== 'all' && folders.length > 1 && (
+          {activeFolderId !== 'all' && folders.some((x) => x.id === activeFolderId) && (
             <button
               type="button"
               onClick={() => {
                 const f = folders.find((x) => x.id === activeFolderId);
-                if (f) setDeleteConfirm({ type: 'folder', id: f.id, label: f.name });
+                if (f) {
+                  setDeleteConfirm({
+                    type: 'folder',
+                    id: f.id,
+                    label: f.name,
+                    fileCount: files.filter((x) => x.folderId === f.id).length,
+                  });
+                }
               }}
-              className="text-xs font-semibold text-rose-700 hover:underline dark:text-rose-300"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline dark:text-rose-300"
             >
-              Delete current folder (files move safely to another folder)
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete current folder
             </button>
           )}
         </div>
@@ -1184,44 +1318,107 @@ export function CreateReviewPage() {
       )}
 
       {/* Explicit Delete Confirmation Modal */}
-      {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface)] p-6 shadow-2xl">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
-              Delete {deleteConfirm.type === 'file' ? 'saved file' : 'folder'}?
-            </h2>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              {deleteConfirm.type === 'file'
-                ? `"${deleteConfirm.label}" will be removed from this device.`
-                : `"${deleteConfirm.label}" will be removed. Its files will be moved safely to another folder.`}
-            </p>
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirm(null)}
-                className="flex-1 rounded-full border border-[var(--border-hairline)] py-2 text-xs font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  if (deleteConfirm.type === 'file') {
-                    await deleteFile(deleteConfirm.id);
-                  } else {
-                    await deleteFolder(deleteConfirm.id);
-                    setActiveFolderId('all');
-                  }
+      <ConfirmDialog
+        open={Boolean(deleteConfirm)}
+        title={
+          deleteConfirm?.type === 'folder'
+            ? `Delete folder "${deleteConfirm.label}"?`
+            : deleteConfirm?.type === 'files'
+              ? `Delete ${deleteConfirm.ids.length} saved files?`
+              : 'Delete saved file?'
+        }
+        description={
+          deleteConfirm?.type === 'folder'
+            ? deleteConfirm.fileCount > 0
+              ? `This folder contains ${deleteConfirm.fileCount} saved file${deleteConfirm.fileCount === 1 ? '' : 's'}. Choose what should happen to them.`
+              : `This empty folder will be removed from this device.`
+            : deleteConfirm?.type === 'files'
+              ? `${deleteConfirm.ids.length} selected files will be permanently removed from this device.`
+              : deleteConfirm
+                ? `"${deleteConfirm.label}" will be permanently removed from this device.`
+                : ''
+        }
+        note={
+          deleteConfirm?.type === 'folder'
+            ? 'Previously generated exams are not affected.'
+            : 'Deleting a source file removes it from My Reviewer Library without breaking exams you already generated.'
+        }
+        confirmLabel={deleteConfirm?.type === 'files' ? 'Delete Selected' : 'Confirm Delete'}
+        busy={deleting}
+        onCancel={() => setDeleteConfirm(null)}
+        onConfirm={
+          deleteConfirm?.type === 'file'
+            ? async () => {
+                setDeleting(true);
+                const ok = await deleteFile(deleteConfirm.id);
+                setDeleting(false);
+                if (ok) {
+                  setLibrarySelectedIds((prev) => prev.filter((id) => id !== deleteConfirm.id));
                   setDeleteConfirm(null);
-                }}
-                className="flex-1 rounded-full bg-rose-600 py-2 text-xs font-semibold text-white"
-              >
-                Confirm Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                }
+              }
+            : deleteConfirm?.type === 'files'
+              ? async () => {
+                  setDeleting(true);
+                  const ok = await deleteFiles(deleteConfirm.ids);
+                  setDeleting(false);
+                  if (ok) {
+                    setLibrarySelectedIds([]);
+                    setLibrarySelectMode(false);
+                    setDeleteConfirm(null);
+                  }
+                }
+              : undefined
+        }
+        actions={
+          deleteConfirm?.type === 'folder'
+            ? deleteConfirm.fileCount > 0
+              ? [
+                  {
+                    label: 'Delete folder & move files to Unfiled',
+                    variant: 'primary',
+                    onClick: async () => {
+                      setDeleting(true);
+                      const ok = await deleteFolder(deleteConfirm.id, 'move');
+                      setDeleting(false);
+                      if (ok) {
+                        setActiveFolderId('all');
+                        setDeleteConfirm(null);
+                      }
+                    },
+                  },
+                  {
+                    label: 'Delete folder and all files inside',
+                    variant: 'danger',
+                    onClick: async () => {
+                      setDeleting(true);
+                      const ok = await deleteFolder(deleteConfirm.id, 'delete_all');
+                      setDeleting(false);
+                      if (ok) {
+                        setActiveFolderId('all');
+                        setDeleteConfirm(null);
+                      }
+                    },
+                  },
+                ]
+              : [
+                  {
+                    label: 'Delete Folder',
+                    variant: 'danger',
+                    onClick: async () => {
+                      setDeleting(true);
+                      const ok = await deleteFolder(deleteConfirm.id, 'move');
+                      setDeleting(false);
+                      if (ok) {
+                        setActiveFolderId('all');
+                        setDeleteConfirm(null);
+                      }
+                    },
+                  },
+                ]
+            : undefined
+        }
+      />
     </div>
   );
 }
